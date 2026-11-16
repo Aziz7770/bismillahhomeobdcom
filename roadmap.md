@@ -10,3 +10,5 @@
 - [x] Add a thana/upazila dropdown linked to the district.
 - [x] Footer: Facebook page link with logo.
 - [x] Use the merchant's own logo.
+- [x] Badge text "গোপনীয় ও নিরাপদ ডেলিভারি"; order button non-red (orange).
+- [x] Review the full page and suggest improvements.
