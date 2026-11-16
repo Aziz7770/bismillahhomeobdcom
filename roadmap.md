@@ -8,4 +8,5 @@
 - [x] Replace the main logo.
 - [x] Send orders straight to Telegram.
 - [x] Add a thana/upazila dropdown linked to the district.
-- [ ] Footer: Facebook page link with logo — waiting for the page address.
+- [x] Footer: Facebook page link with logo.
+- [x] Use the merchant's own logo.
