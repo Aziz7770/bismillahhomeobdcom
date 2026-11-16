@@ -56,6 +56,7 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-facebook: var(--facebook);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -95,6 +96,7 @@
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --whatsapp: oklch(0.72 0.17 150);
   --whatsapp-foreground: oklch(1 0 0);
+  --facebook: oklch(0.55 0.2 260);
   --border: oklch(0.89 0.018 160);
   --input: oklch(0.89 0.018 160);
   --ring: oklch(0.56 0.075 164);
@@ -132,6 +134,7 @@
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --whatsapp: oklch(0.72 0.17 150);
   --whatsapp-foreground: oklch(1 0 0);
+  --facebook: oklch(0.55 0.2 260);
   --border: oklch(0.38 0.025 165);
   --input: oklch(0.38 0.025 165);
   --ring: oklch(0.69 0.08 164);
