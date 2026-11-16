@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   CheckCircle2,
   CreditCard,
   FlaskConical,
@@ -8,11 +7,9 @@ import {
   Package,
   Phone,
   ShieldCheck,
-  ShoppingCart,
   Truck,
   Wallet,
   Droplets,
-  Info,
   MessageCircle,
 } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -67,15 +64,7 @@ const infoBlocks = [
     title: "সংরক্ষণ ও ব্যবহার",
     lines: [
       "ঠান্ডা ও শুকনো স্থানে, সরাসরি রোদ থেকে দূরে এবং শিশুদের নাগালের বাইরে রাখুন।",
-      "বোতলের লেবেল ও চিকিৎসকের দেওয়া নির্দেশনা অনুযায়ী ব্যবহার করুন।",
-    ],
-  },
-  {
-    icon: Info,
-    title: "জরুরি তথ্য",
-    lines: [
-      "এই পৃষ্ঠার তথ্য কেবল পণ্যের পরিচিতি।",
-      "ব্যবহারের আগে একজন রেজিস্টার্ড হোমিও চিকিৎসকের পরামর্শ নিন।",
+      "প্রতিটি বোতলের সাথে ব্যবহারের বিস্তারিত নির্দেশিকা বা প্রেসক্রিপশন প্রদান করা হবে।",
     ],
   },
 ];
@@ -88,7 +77,7 @@ const faqs = [
   { q: "ডেলিভারিতে কত দিন লাগে?", a: "সাধারণত ২–৩ দিনের মধ্যে সারা দেশে ডেলিভারি দেওয়া হয়।" },
   { q: "পেমেন্ট কীভাবে করব?", a: "পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন (ক্যাশ অন ডেলিভারি)।" },
   { q: "প্যাকেজে কয়টি বোতল থাকে?", a: "দুটি — প্রতিটি ৩০ মি.লি. কম্বিনেশন ড্রপ।" },
-  { q: "ব্যবহারের নিয়ম কোথায় পাব?", a: "বোতলের লেবেলে দেওয়া আছে; বিস্তারিত জানতে আমাদের ডাক্তারের সাথে কথা বলুন।" },
+  { q: "ব্যবহারের নিয়ম কোথায় পাব?", a: "প্রতিটি বোতলের সাথে ব্যবহারের বিস্তারিত নির্দেশিকা বা প্রেসক্রিপশন প্রদান করা হবে।" },
   { q: "পরামর্শ নিতে চাইলে?", a: "০১৩৫৪৪৫২১০৮ নম্বরে কল বা WhatsApp করুন।" },
 ];
 
@@ -118,26 +107,14 @@ function ProductPage() {
             </span>
             <span className="leading-tight">
               <span className="block text-lg font-bold text-foreground">বিসমিল্লাহ হোমিও চেম্বার</span>
-              <span className="block text-[10px] text-muted-foreground">হোমিওপ্যাথিক ঔষধ ও পরামর্শ</span>
+              <span className="block text-[10px] text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</span>
             </span>
           </a>
-          <nav aria-label="প্রধান নেভিগেশন" className="hidden items-center gap-5 text-sm text-muted-foreground md:flex">
-            <a className="hover:text-foreground" href="#top">হোম</a>
-            <a className="hover:text-foreground" href="#top">সকল ঔষধ</a>
-            <a className="hover:text-foreground" href={orderLink} rel="noreferrer" target="_blank">ডাক্তার পরামর্শ</a>
-            <a className="hover:text-foreground" href="#contact">আমাদের সম্পর্কে</a>
-            <a className="hover:text-foreground" href="#contact">যোগাযোগ</a>
-          </nav>
-          <a aria-label="অর্ডার করুন" className="text-foreground" href={orderLink} rel="noreferrer" target="_blank">
-            <ShoppingCart className="size-5" />
-          </a>
+
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-5 pb-16" id="top">
-        <a className="mt-6 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" href="#top">
-          <ArrowLeft className="size-3" /> সকল ঔষধ
-        </a>
 
         <section className="mt-5 grid gap-6 lg:grid-cols-2">
           <div className="flex items-center justify-center rounded-xl border border-border bg-card p-6">
@@ -162,7 +139,7 @@ function ProductPage() {
             </div>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">
               দুটি হোমিওপ্যাথিক কম্বিনেশন ড্রপের একটি সেট। প্রতিটি বোতল ৩০ মি.লি.। উপাদানের তালিকা বোতলের গায়ে
-              মুদ্রিত আছে। ব্যবহারের আগে চিকিৎসকের পরামর্শ নিন।
+              মুদ্রিত আছে।
             </p>
             <OrderButton className="mt-6" />
             <div className="mt-5 grid grid-cols-3 gap-2">
@@ -196,8 +173,7 @@ function ProductPage() {
           <div className="rounded-xl border border-border bg-card p-5">
             <h2 className="font-bold text-foreground">ব্যবহারের নিয়ম</h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              বোতলের লেবেলে দেওয়া নির্দেশনা অথবা আপনার চিকিৎসকের পরামর্শ অনুযায়ী সেবন করুন। ব্যবহারের নিয়ম নিয়ে
-              প্রশ্ন থাকলে আমাদের সাথে যোগাযোগ করুন।
+              প্রতিটি বোতলের সাথে ব্যবহারের বিস্তারিত নির্দেশিকা বা প্রেসক্রিপশন প্রদান করা হবে।
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-5" id="ingredients">
@@ -205,6 +181,21 @@ function ProductPage() {
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               উপাদানের পূর্ণ তালিকা প্রতিটি বোতলের গায়ে মুদ্রিত আছে।
             </p>
+          </div>
+        </section>
+
+        <section className="mt-10">
+          <h2 className="text-xl font-bold text-foreground">গ্রাহকের বাস্তব অভিজ্ঞতা এবং বিস্তারিত</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {reviewVideos.map((url, i) => (
+              <div key={i} className="aspect-video overflow-hidden rounded-xl border border-border bg-card">
+                {url ? (
+                  <iframe allowFullScreen className="size-full" src={url} title={`ভিডিও ${i + 1}`} />
+                ) : (
+                  <div className="flex size-full items-center justify-center text-sm text-muted-foreground">ভিডিও শীঘ্রই যুক্ত হবে</div>
+                )}
+              </div>
+            ))}
           </div>
         </section>
 
@@ -232,20 +223,7 @@ function ProductPage() {
           </div>
         </section>
 
-        <section className="mt-10">
-          <h2 className="text-xl font-bold text-foreground">ভিডিও</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {reviewVideos.map((url, i) => (
-              <div key={i} className="aspect-video overflow-hidden rounded-xl border border-border bg-card">
-                {url ? (
-                  <iframe allowFullScreen className="size-full" src={url} title={`ভিডিও ${i + 1}`} />
-                ) : (
-                  <div className="flex size-full items-center justify-center text-sm text-muted-foreground">ভিডিও শীঘ্রই যুক্ত হবে</div>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
+
 
         <section className="mt-10">
           <h2 className="text-xl font-bold text-foreground">সাধারণ জিজ্ঞাসা ({faqs.length.toLocaleString("bn-BD")})</h2>
@@ -267,7 +245,7 @@ function ProductPage() {
               <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">বি</span>
               বিসমিল্লাহ হোমিও চেম্বার
             </p>
-            <p className="mt-3 text-sm text-muted-foreground">হোমিওপ্যাথিক ঔষধের অনলাইন শপ ও পরামর্শ কেন্দ্র।</p>
+            <p className="mt-3 text-sm text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</p>
           </div>
           <div>
             <h2 className="font-bold text-foreground">যোগাযোগ</h2>
