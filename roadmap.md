@@ -1,0 +1,3 @@
+- [ ] Check the reported React module error and run the existing hook test.
+- [ ] Apply attached product-page wording, navigation removal, and video placement.
+- [ ] Verify the updated product page on desktop and mobile.
