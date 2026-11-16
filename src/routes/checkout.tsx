@@ -1,0 +1,127 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
+
+import productPhoto from "@/assets/gynecomastia-combo-product.jpg.asset.json";
+import { submitOrder } from "@/lib/order.functions";
+
+export const Route = createFileRoute("/checkout")({
+  head: () => ({
+    meta: [
+      { title: "চেকআউট | বিসমিল্লাহ হোমিও চেম্বার" },
+      { name: "description", content: "ডেলিভারি তথ্য দিয়ে ক্যাশ অন ডেলিভারিতে অর্ডার কনফার্ম করুন।" },
+      { property: "og:title", content: "চেকআউট | বিসমিল্লাহ হোমিও চেম্বার" },
+      { property: "og:description", content: "ডেলিভারি তথ্য দিয়ে ক্যাশ অন ডেলিভারিতে অর্ডার কনফার্ম করুন।" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: CheckoutPage,
+});
+
+const districts = ["ঢাকা","গাজীপুর","নারায়ণগঞ্জ","নরসিংদী","মানিকগঞ্জ","মুন্সিগঞ্জ","টাঙ্গাইল","কিশোরগঞ্জ","ফরিদপুর","গোপালগঞ্জ","মাদারীপুর","শরীয়তপুর","রাজবাড়ী","চট্টগ্রাম","কক্সবাজার","কুমিল্লা","ফেনী","নোয়াখালী","লক্ষ্মীপুর","চাঁদপুর","ব্রাহ্মণবাড়িয়া","রাঙ্গামাটি","খাগড়াছড়ি","বান্দরবান","রাজশাহী","নাটোর","নওগাঁ","চাঁপাইনবাবগঞ্জ","পাবনা","সিরাজগঞ্জ","বগুড়া","জয়পুরহাট","খুলনা","যশোর","সাতক্ষীরা","বাগেরহাট","নড়াইল","মাগুরা","ঝিনাইদহ","কুষ্টিয়া","চুয়াডাঙ্গা","মেহেরপুর","বরিশাল","পটুয়াখালী","ভোলা","পিরোজপুর","ঝালকাঠি","বরগুনা","সিলেট","মৌলভীবাজার","হবিগঞ্জ","সুনামগঞ্জ","রংপুর","দিনাজপুর","ঠাকুরগাঁও","পঞ্চগড়","নীলফামারী","লালমনিরহাট","কুড়িগ্রাম","গাইবান্ধা","ময়মনসিংহ","জামালপুর","শেরপুর","নেত্রকোনা"];
+
+const input = "h-10 w-full rounded-md border border-input bg-secondary/40 px-3 text-sm text-foreground outline-none focus:border-primary disabled:opacity-60";
+
+function CheckoutPage() {
+  const send = useServerFn(submitOrder);
+  const [form, setForm] = useState({ name: "", phone: "", district: "", upazila: "", address: "", note: "" });
+  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [err, setErr] = useState("");
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErr("");
+    if (!/^01[3-9]\d{8}$/.test(form.phone.trim())) return setErr("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01XXXXXXXXX)।");
+    setStatus("sending");
+    try {
+      const r = await send({ data: form });
+      if (r.ok) setStatus("done");
+      else { setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। অনুগ্রহ করে ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।"); }
+    } catch {
+      setStatus("error"); setErr("সব ঘর সঠিকভাবে পূরণ করুন।");
+    }
+  }
+
+  if (status === "done") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-5">
+        <div className="max-w-md rounded-xl border border-border bg-card p-8 text-center">
+          <CheckCircle2 className="mx-auto size-12 text-primary" />
+          <h1 className="mt-3 text-2xl font-bold text-foreground">অর্ডার সম্পন্ন হয়েছে</h1>
+          <p className="mt-2 text-sm text-muted-foreground">ধন্যবাদ! শীঘ্রই আমরা আপনার নম্বরে কল করে অর্ডার নিশ্চিত করব।</p>
+          <Link className="mt-5 inline-block text-sm font-semibold text-primary" to="/">হোমে ফিরে যান</Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <main className="mx-auto max-w-6xl px-5 py-8">
+        <Link className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground" to="/">
+          <ArrowLeft className="size-3" /> পণ্যের পাতায় ফিরুন
+        </Link>
+        <h1 className="mt-3 text-3xl font-bold text-foreground">চেকআউট</h1>
+        <form className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]" onSubmit={onSubmit}>
+          <div className="space-y-4">
+            <section className="rounded-xl border border-border bg-card p-6">
+              <h2 className="text-lg font-bold text-foreground">ডেলিভারি তথ্য</h2>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <label className="text-sm text-foreground">আপনার নাম *
+                  <input className={`${input} mt-1`} maxLength={80} onChange={set("name")} placeholder="পূর্ণ নাম" required value={form.name} />
+                </label>
+                <label className="text-sm text-foreground">মোবাইল নম্বর *
+                  <input className={`${input} mt-1`} inputMode="numeric" maxLength={11} onChange={set("phone")} placeholder="01XXXXXXXXX" required value={form.phone} />
+                </label>
+                <label className="text-sm text-foreground">জেলা *
+                  <select className={`${input} mt-1`} onChange={set("district")} required value={form.district}>
+                    <option value="">জেলা নির্বাচন করুন</option>
+                    {districts.map((d) => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                </label>
+                <label className="text-sm text-foreground">থানা / উপজেলা *
+                  <input className={`${input} mt-1`} disabled={!form.district} maxLength={60} onChange={set("upazila")} placeholder={form.district ? "থানা / উপজেলার নাম" : "আগে জেলা নির্বাচন করুন"} required value={form.upazila} />
+                </label>
+              </div>
+              <label className="mt-4 block text-sm text-foreground">সম্পূর্ণ ঠিকানা *
+                <textarea className={`${input} mt-1 h-20 py-2`} maxLength={300} onChange={set("address")} placeholder="বাসা/ফ্ল্যাট নং, রোড, গ্রাম/এলাকা" required value={form.address} />
+              </label>
+              <label className="mt-4 block text-sm text-foreground">বিশেষ নোট (ঐচ্ছিক)
+                <input className={`${input} mt-1`} maxLength={300} onChange={set("note")} placeholder="যেকোনো বিশেষ নির্দেশনা" value={form.note} />
+              </label>
+            </section>
+            <section className="rounded-xl border border-border bg-card p-6">
+              <h2 className="text-lg font-bold text-foreground">পেমেন্ট পদ্ধতি</h2>
+              <div className="mt-4 flex items-center gap-3 rounded-lg border-2 border-primary bg-secondary/40 p-4">
+                <span className="flex size-5 items-center justify-center rounded-full border-2 border-primary"><span className="size-2.5 rounded-full bg-primary" /></span>
+                <span><span className="block font-semibold text-foreground">ক্যাশ অন ডেলিভারি</span><span className="text-xs text-muted-foreground">পণ্য হাতে পেয়ে টাকা দিন</span></span>
+              </div>
+            </section>
+            {err && <p className="text-sm font-medium text-destructive">{err}</p>}
+            <button className="h-11 w-full rounded-md bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60" disabled={status === "sending"} type="submit">
+              {status === "sending" ? "পাঠানো হচ্ছে..." : "অর্ডার কনফার্ম করুন"}
+            </button>
+          </div>
+          <aside className="h-fit rounded-xl border border-border bg-card p-6">
+            <h2 className="text-lg font-bold text-foreground">আপনার অর্ডার</h2>
+            <div className="mt-4 flex items-center gap-3 border-b border-border pb-4 text-sm">
+              <img alt="কম্বো প্যাক" className="size-10 rounded-md border border-border object-contain" src={productPhoto.url} />
+              <span className="flex-1 text-foreground">হোমিও কম্বো প্যাক × ১</span>
+              <span className="text-foreground">৳১৪৫০</span>
+            </div>
+            <div className="mt-3 space-y-2 text-sm text-muted-foreground">
+              <div className="flex justify-between"><span>সাবটোটাল</span><span>৳১৪৫০</span></div>
+              <div className="flex justify-between"><span>ডেলিভারি</span><span>ফ্রি</span></div>
+            </div>
+            <div className="mt-3 flex justify-between border-t border-border pt-3 font-bold text-foreground">
+              <span>মোট</span><span className="text-primary">৳১৪৫০</span>
+            </div>
+          </aside>
+        </form>
+      </main>
+    </div>
+  );
+}
