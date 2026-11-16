@@ -14,10 +14,9 @@ import {
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import productPhoto from "@/assets/gynecomastia-combo-product.jpg.asset.json";
-import shopLogo from "@/assets/shop-logo.png.asset.json";
+import shopLogo from "@/assets/bismillah-homeo-logo.png.asset.json";
 
-// Replace with the real Facebook page address.
-const facebookPageUrl = "https://www.facebook.com/";
+const facebookPageUrl = "https://www.facebook.com/profile.php?id=61570765826056";
 
 const orderLink =
   "https://wa.me/8801354452108?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%8F%E0%A6%87%20%E0%A6%AA%E0%A6%A3%E0%A7%8D%E0%A6%AF%E0%A7%87%E0%A6%B0%20%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A6%BE%E0%A6%B0%E0%A7%87%E0%A6%B0%20%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF%20%E0%A6%9C%E0%A6%BE%E0%A6%A8%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4";
@@ -124,7 +123,7 @@ function ProductPage() {
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <a className="flex items-center gap-2" href="#top">
-            <img alt="বিসমিল্লাহ হোমিও চেম্বার লোগো" className="size-11" height="256" src={shopLogo.url} width="256" />
+            <img alt="বিসমিল্লাহ হোমিও চেম্বার লোগো" className="size-11 rounded-full" height="256" src={shopLogo.url} width="256" />
             <span className="leading-tight">
               <span className="block text-lg font-bold text-foreground">বিসমিল্লাহ হোমিও চেম্বার</span>
               <span className="block text-[10px] text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</span>
@@ -270,7 +269,7 @@ function ProductPage() {
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 md:grid-cols-2">
           <div>
             <p className="flex items-center gap-2 text-lg font-bold text-foreground">
-              <img alt="" className="size-9" height="256" loading="lazy" src={shopLogo.url} width="256" />
+              <img alt="" className="size-9 rounded-full" height="256" loading="lazy" src={shopLogo.url} width="256" />
               বিসমিল্লাহ হোমিও চেম্বার
             </p>
             <p className="mt-3 text-sm text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</p>
