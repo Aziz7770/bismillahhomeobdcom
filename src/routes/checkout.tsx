@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 import productPhoto from "@/assets/gynecomastia-combo-product.jpg.asset.json";
 import { submitOrder } from "@/lib/order.functions";
+import { districts, upazilasByDistrict } from "@/lib/bd-locations";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
-const districts = ["ঢাকা","গাজীপুর","নারায়ণগঞ্জ","নরসিংদী","মানিকগঞ্জ","মুন্সিগঞ্জ","টাঙ্গাইল","কিশোরগঞ্জ","ফরিদপুর","গোপালগঞ্জ","মাদারীপুর","শরীয়তপুর","রাজবাড়ী","চট্টগ্রাম","কক্সবাজার","কুমিল্লা","ফেনী","নোয়াখালী","লক্ষ্মীপুর","চাঁদপুর","ব্রাহ্মণবাড়িয়া","রাঙ্গামাটি","খাগড়াছড়ি","বান্দরবান","রাজশাহী","নাটোর","নওগাঁ","চাঁপাইনবাবগঞ্জ","পাবনা","সিরাজগঞ্জ","বগুড়া","জয়পুরহাট","খুলনা","যশোর","সাতক্ষীরা","বাগেরহাট","নড়াইল","মাগুরা","ঝিনাইদহ","কুষ্টিয়া","চুয়াডাঙ্গা","মেহেরপুর","বরিশাল","পটুয়াখালী","ভোলা","পিরোজপুর","ঝালকাঠি","বরগুনা","সিলেট","মৌলভীবাজার","হবিগঞ্জ","সুনামগঞ্জ","রংপুর","দিনাজপুর","ঠাকুরগাঁও","পঞ্চগড়","নীলফামারী","লালমনিরহাট","কুড়িগ্রাম","গাইবান্ধা","ময়মনসিংহ","জামালপুর","শেরপুর","নেত্রকোনা"];
+const OTHER = "অন্যান্য";
 
 const input = "h-10 w-full rounded-md border border-input bg-secondary/40 px-3 text-sm text-foreground outline-none focus:border-primary disabled:opacity-60";
 
@@ -29,6 +30,7 @@ function CheckoutPage() {
   const [form, setForm] = useState({ name: "", phone: "", district: "", upazila: "", address: "", note: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [err, setErr] = useState("");
+  const [upazilaChoice, setUpazilaChoice] = useState("");
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
   async function onSubmit(e: React.FormEvent) {
@@ -37,7 +39,7 @@ function CheckoutPage() {
     if (!/^01[3-9]\d{8}$/.test(form.phone.trim())) return setErr("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01XXXXXXXXX)।");
     setStatus("sending");
     try {
-      const r = await send({ data: form });
+      const r = await send({ data: { ...form, upazila: upazilaChoice === OTHER ? form.upazila : upazilaChoice } });
       if (r.ok) setStatus("done");
       else { setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। অনুগ্রহ করে ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।"); }
     } catch {
@@ -77,13 +79,20 @@ function CheckoutPage() {
                   <input className={`${input} mt-1`} inputMode="numeric" maxLength={11} onChange={set("phone")} placeholder="01XXXXXXXXX" required value={form.phone} />
                 </label>
                 <label className="text-sm text-foreground">জেলা *
-                  <select className={`${input} mt-1`} onChange={set("district")} required value={form.district}>
+                  <select className={`${input} mt-1`} onChange={(e) => { setForm({ ...form, district: e.target.value, upazila: "" }); setUpazilaChoice(""); }} required value={form.district}>
                     <option value="">জেলা নির্বাচন করুন</option>
                     {districts.map((d) => <option key={d} value={d}>{d}</option>)}
                   </select>
                 </label>
                 <label className="text-sm text-foreground">থানা / উপজেলা *
-                  <input className={`${input} mt-1`} disabled={!form.district} maxLength={60} onChange={set("upazila")} placeholder={form.district ? "থানা / উপজেলার নাম" : "আগে জেলা নির্বাচন করুন"} required value={form.upazila} />
+                  <select className={`${input} mt-1`} disabled={!form.district} onChange={(e) => setUpazilaChoice(e.target.value)} required value={upazilaChoice}>
+                    <option value="">{form.district ? "থানা / উপজেলা নির্বাচন করুন" : "আগে জেলা নির্বাচন করুন"}</option>
+                    {(upazilasByDistrict[form.district] ?? []).map((u) => <option key={u} value={u}>{u}</option>)}
+                    {form.district && <option value={OTHER}>অন্যান্য (নিজে লিখুন)</option>}
+                  </select>
+                  {upazilaChoice === OTHER && (
+                    <input className={`${input} mt-2`} maxLength={60} onChange={set("upazila")} placeholder="থানা / উপজেলার নাম লিখুন" required value={form.upazila} />
+                  )}
                 </label>
               </div>
               <label className="mt-4 block text-sm text-foreground">সম্পূর্ণ ঠিকানা *

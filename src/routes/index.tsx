@@ -14,6 +14,10 @@ import {
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import productPhoto from "@/assets/gynecomastia-combo-product.jpg.asset.json";
+import shopLogo from "@/assets/shop-logo.png.asset.json";
+
+// Replace with the real Facebook page address.
+const facebookPageUrl = "https://www.facebook.com/";
 
 const orderLink =
   "https://wa.me/8801354452108?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%8F%E0%A6%87%20%E0%A6%AA%E0%A6%A3%E0%A7%8D%E0%A6%AF%E0%A7%87%E0%A6%B0%20%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A6%BE%E0%A6%B0%E0%A7%87%E0%A6%B0%20%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF%20%E0%A6%9C%E0%A6%BE%E0%A6%A8%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4";
@@ -91,6 +95,14 @@ function WhatsAppIcon({ className = "" }: { className?: string }) {
   );
 }
 
+function FacebookIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" className={className} fill="currentColor" viewBox="0 0 24 24">
+      <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971h-1.513c-1.491 0-1.956.93-1.956 1.886v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073Z" />
+    </svg>
+  );
+}
+
 function OrderButton({ className = "" }: { className?: string }) {
   return (
     <Link
@@ -112,9 +124,7 @@ function ProductPage() {
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <a className="flex items-center gap-2" href="#top">
-            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-              বি
-            </span>
+            <img alt="বিসমিল্লাহ হোমিও চেম্বার লোগো" className="size-11" height="256" src={shopLogo.url} width="256" />
             <span className="leading-tight">
               <span className="block text-lg font-bold text-foreground">বিসমিল্লাহ হোমিও চেম্বার</span>
               <span className="block text-[10px] text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</span>
@@ -260,10 +270,18 @@ function ProductPage() {
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 md:grid-cols-2">
           <div>
             <p className="flex items-center gap-2 text-lg font-bold text-foreground">
-              <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">বি</span>
+              <img alt="" className="size-9" height="256" loading="lazy" src={shopLogo.url} width="256" />
               বিসমিল্লাহ হোমিও চেম্বার
             </p>
             <p className="mt-3 text-sm text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</p>
+            <a
+              className="mt-4 inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+              href={facebookPageUrl}
+              rel="noreferrer"
+              target="_blank"
+            >
+              <FacebookIcon className="size-5 text-facebook" /> আমাদের ফেসবুক পেইজ
+            </a>
           </div>
           <div>
             <h2 className="font-bold text-foreground">যোগাযোগ</h2>
