@@ -16,7 +16,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import productPhoto from "@/assets/gynecomastia-combo-product.jpg.asset.json";
 import shopLogo from "@/assets/bismillah-homeo-logo.png.asset.json";
 
-const facebookPageUrl = "https://www.facebook.com/profile.php?id=61570765826056";
+const facebookPageUrl = "https://www.facebook.com/share/1BuaYq83s8/";
 
 const orderLink =
   "https://wa.me/8801354452108?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%8F%E0%A6%87%20%E0%A6%AA%E0%A6%A3%E0%A7%8D%E0%A6%AF%E0%A7%87%E0%A6%B0%20%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A6%BE%E0%A6%B0%E0%A7%87%E0%A6%B0%20%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF%20%E0%A6%9C%E0%A6%BE%E0%A6%A8%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4";
@@ -73,8 +73,8 @@ const infoBlocks = [
 
 // Paste YouTube/Facebook embed URLs here (e.g. https://www.youtube.com/embed/VIDEO_ID)
 const reviewVideos: string[] = [
-  "https://www.youtube-nocookie.com/embed/7lM9EYw5M4o",
-  "https://www.youtube-nocookie.com/embed/ZwCaDCjix10",
+  "https://www.youtube-nocookie.com/embed/7lM9EYw5M4o?rel=0&playsinline=1",
+  "https://www.youtube-nocookie.com/embed/ZwCaDCjix10?rel=0&playsinline=1",
 ];
 
 const faqs = [
