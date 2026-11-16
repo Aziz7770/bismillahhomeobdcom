@@ -54,6 +54,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-foreground: var(--whatsapp-foreground);
   --color-facebook: var(--facebook);
@@ -94,6 +96,8 @@
   --accent-foreground: oklch(0.36 0.08 20);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
+  --cta: oklch(0.58 0.17 48);
+  --cta-foreground: oklch(1 0 0);
   --whatsapp: oklch(0.72 0.17 150);
   --whatsapp-foreground: oklch(1 0 0);
   --facebook: oklch(0.55 0.2 260);
@@ -116,6 +120,8 @@
 }
 
 .dark {
+  --cta: oklch(0.68 0.17 52);
+  --cta-foreground: oklch(0.2 0.03 50);
   --background: oklch(0.19 0.02 165);
   --foreground: oklch(0.95 0.012 155);
   --card: oklch(0.235 0.025 165);

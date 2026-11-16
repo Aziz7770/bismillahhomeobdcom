@@ -44,7 +44,7 @@ export const Route = createFileRoute("/")({
 const packageFeatures = [
   "দুটি ৩০ মি.লি. কম্বিনেশন ড্রপের সেট",
   "উপাদানের তালিকা বোতলের গায়ে মুদ্রিত",
-  "সিল করা প্যাকেজিং",
+  "গোপনীয় ও নিরাপদ ডেলিভারি",
   "অর্ডারের আগে ফোন/WhatsApp-এ পরামর্শের সুযোগ",
 ];
 
@@ -105,7 +105,7 @@ function FacebookIcon({ className = "" }: { className?: string }) {
 function OrderButton({ className = "" }: { className?: string }) {
   return (
     <Link
-      className={`flex h-11 w-full items-center justify-center gap-2 rounded-md bg-destructive text-sm font-semibold text-destructive-foreground transition-opacity hover:opacity-90 ${className}`}
+      className={`flex h-11 w-full items-center justify-center gap-2 rounded-md bg-cta text-sm font-semibold text-cta-foreground shadow-md transition-opacity hover:opacity-90 ${className}`}
       to="/checkout"
     >
       <CreditCard aria-hidden="true" className="size-4" /> এখনই অর্ডার করুন
@@ -165,7 +165,7 @@ function ProductPage() {
               {[
                 { icon: Truck, label: "২-৩ দিনে ডেলিভারি" },
                 { icon: Wallet, label: "ক্যাশ অন ডেলিভারি" },
-                { icon: ShieldCheck, label: "সিল করা প্যাকেজিং" },
+                { icon: ShieldCheck, label: "গোপনীয় ও নিরাপদ ডেলিভারি" },
               ].map(({ icon: Icon, label }) => (
                 <div key={label} className="flex flex-col items-center gap-1 rounded-lg border border-border bg-card p-3 text-center text-[11px] text-foreground">
                   <Icon aria-hidden="true" className="size-4 text-primary" />
