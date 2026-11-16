@@ -4,8 +4,8 @@
 - [x] Replace the "১০০% আসল পণ্য" badge with policy-safe wording.
 - [x] Add the two YouTube videos.
 - [x] Use a proper WhatsApp logo on the floating button.
-- [ ] Videos: keep YouTube players (downloading from YouTube not done).
-- [ ] Replace the main logo.
-- [ ] Send orders straight to Telegram.
-- [ ] Add a thana/upazila dropdown linked to the district.
-- [ ] Footer: Facebook page link with logo.
+- [x] Videos: keep YouTube players (downloading from YouTube not done).
+- [x] Replace the main logo.
+- [x] Send orders straight to Telegram.
+- [x] Add a thana/upazila dropdown linked to the district.
+- [ ] Footer: Facebook page link with logo — waiting for the page address.
