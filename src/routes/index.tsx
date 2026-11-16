@@ -15,7 +15,7 @@ import {
   Info,
   MessageCircle,
 } from "lucide-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import productPhoto from "@/assets/gynecomastia-combo-product.jpg.asset.json";
 
@@ -25,12 +25,12 @@ const orderLink =
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Gynecomastia Combo Pack | বিসমিল্লাহ হোমিও চেম্বার" },
+      { title: "হোমিও কম্বো প্যাক | বিসমিল্লাহ হোমিও চেম্বার" },
       {
         name: "description",
         content: "দুটি ৩০ মি.লি. হোমিওপ্যাথিক কম্বিনেশন ড্রপের প্যাকেজ — উপাদান, মূল্য, ডেলিভারি ও যোগাযোগের তথ্য।",
       },
-      { property: "og:title", content: "Gynecomastia Combo Pack | বিসমিল্লাহ হোমিও চেম্বার" },
+      { property: "og:title", content: "হোমিও কম্বো প্যাক | বিসমিল্লাহ হোমিও চেম্বার" },
       {
         property: "og:description",
         content: "দুটি ৩০ মি.লি. হোমিওপ্যাথিক কম্বিনেশন ড্রপের প্যাকেজ — উপাদান, মূল্য, ডেলিভারি ও যোগাযোগের তথ্য।",
@@ -44,9 +44,8 @@ export const Route = createFileRoute("/")({
 
 const packageFeatures = [
   "দুটি ৩০ মি.লি. কম্বিনেশন ড্রপের সেট",
-  "Gynecomastia Drop ও Testo Balance Drop 30X",
-  "প্রতিটি বোতলের লেবেলে উপাদানের নাম উল্লেখিত",
-  "হোমিওপ্যাথিক ফর্মুলেশন",
+  "উপাদানের তালিকা বোতলের গায়ে মুদ্রিত",
+  "সিল করা প্যাকেজিং",
   "অর্ডারের আগে ফোন/WhatsApp-এ পরামর্শের সুযোগ",
 ];
 
@@ -54,14 +53,13 @@ const infoBlocks = [
   {
     icon: Package,
     title: "প্যাকেজে যা থাকছে",
-    lines: ["একটি Gynecomastia Combination Drop (৩০ মি.লি.) এবং একটি Testo Balance Drop 30X (৩০ মি.লি.)।"],
+    lines: ["দুটি ৩০ মি.লি. কম্বিনেশন ড্রপের বোতল।"],
   },
   {
     icon: FlaskConical,
     title: "উপাদান সম্পর্কে",
     lines: [
-      "Gynecomastia Drop: Phytolacca Decandra, Ferrum Metallicum, Thuja Occidentalis।",
-      "Testo Balance Drop: Lycopodium Clavatum, Calcarea Carbonica, Baryta Carbonica।",
+      "প্রতিটি বোতলের গায়ে উপাদানের তালিকা মুদ্রিত আছে।",
     ],
   },
   {
@@ -76,14 +74,17 @@ const infoBlocks = [
     icon: Info,
     title: "জরুরি তথ্য",
     lines: [
-      "এই পৃষ্ঠার তথ্য কেবল পণ্যের পরিচিতি; এটি রোগ নির্ণয় বা চিকিৎসার বিকল্প নয়।",
-      "যেকোনো শারীরিক সমস্যায় ব্যবহারের আগে একজন রেজিস্টার্ড চিকিৎসকের পরামর্শ নিন।",
+      "এই পৃষ্ঠার তথ্য কেবল পণ্যের পরিচিতি।",
+      "ব্যবহারের আগে একজন রেজিস্টার্ড হোমিও চিকিৎসকের পরামর্শ নিন।",
     ],
   },
 ];
 
+// Paste YouTube/Facebook embed URLs here (e.g. https://www.youtube.com/embed/VIDEO_ID)
+const reviewVideos: string[] = ["", ""];
+
 const faqs = [
-  { q: "কীভাবে অর্ডার করব?", a: "\"এখনই অর্ডার করুন\" বাটনে চাপ দিয়ে WhatsApp-এ নাম, ঠিকানা ও ফোন নম্বর পাঠান।" },
+  { q: "কীভাবে অর্ডার করব?", a: "\"এখনই অর্ডার করুন\" বাটনে চাপ দিয়ে চেকআউট পাতায় নাম, ঠিকানা ও ফোন নম্বর দিন।" },
   { q: "ডেলিভারিতে কত দিন লাগে?", a: "সাধারণত ২–৩ দিনের মধ্যে সারা দেশে ডেলিভারি দেওয়া হয়।" },
   { q: "পেমেন্ট কীভাবে করব?", a: "পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন (ক্যাশ অন ডেলিভারি)।" },
   { q: "প্যাকেজে কয়টি বোতল থাকে?", a: "দুটি — প্রতিটি ৩০ মি.লি. কম্বিনেশন ড্রপ।" },
@@ -93,14 +94,12 @@ const faqs = [
 
 function OrderButton({ className = "" }: { className?: string }) {
   return (
-    <a
+    <Link
       className={`flex h-11 w-full items-center justify-center gap-2 rounded-md bg-destructive text-sm font-semibold text-destructive-foreground transition-opacity hover:opacity-90 ${className}`}
-      href={orderLink}
-      rel="noreferrer"
-      target="_blank"
+      to="/checkout"
     >
       <CreditCard aria-hidden="true" className="size-4" /> এখনই অর্ডার করুন
-    </a>
+    </Link>
   );
 }
 
@@ -143,7 +142,7 @@ function ProductPage() {
         <section className="mt-5 grid gap-6 lg:grid-cols-2">
           <div className="flex items-center justify-center rounded-xl border border-border bg-card p-6">
             <img
-              alt="Gynecomastia Combo Pack-এর দুটি ৩০ মি.লি. ড্রপের বোতল"
+              alt="কম্বো প্যাকের দুটি ৩০ মি.লি. ড্রপের বোতল"
               className="aspect-square w-full max-w-md object-contain"
               height="1024"
               src={productPhoto.url}
@@ -155,15 +154,15 @@ function ProductPage() {
             <span className="inline-block rounded-full bg-destructive px-2.5 py-0.5 text-[11px] font-semibold text-destructive-foreground">
               ১৫% ছাড়
             </span>
-            <h1 className="mt-2 text-3xl font-bold text-foreground">গাইনেকোমাস্টিয়া কম্বো প্যাক</h1>
-            <p className="mt-1 text-xs text-muted-foreground">Gynecomastia Combo Pack · ২ × ৩০ মি.লি.</p>
+            <h1 className="mt-2 text-3xl font-bold text-foreground">হোমিও কম্বো প্যাক</h1>
+            <p className="mt-1 text-xs text-muted-foreground">Combo Pack · ২ × ৩০ মি.লি.</p>
             <div className="mt-4 flex items-baseline gap-2">
               <span className="text-3xl font-bold text-primary">৳১৪৫০</span>
               <span className="text-sm text-muted-foreground line-through">৳১৭০০</span>
             </div>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">
-              দুটি হোমিওপ্যাথিক কম্বিনেশন ড্রপের একটি সেট — Gynecomastia Drop এবং Testo Balance Drop 30X। প্রতিটি বোতল
-              ৩০ মি.লি.। উপাদানের পূর্ণ তালিকা নিচে দেওয়া আছে। ব্যবহারের আগে চিকিৎসকের পরামর্শ নিন।
+              দুটি হোমিওপ্যাথিক কম্বিনেশন ড্রপের একটি সেট। প্রতিটি বোতল ৩০ মি.লি.। উপাদানের তালিকা বোতলের গায়ে
+              মুদ্রিত আছে। ব্যবহারের আগে চিকিৎসকের পরামর্শ নিন।
             </p>
             <OrderButton className="mt-6" />
             <div className="mt-5 grid grid-cols-3 gap-2">
@@ -204,8 +203,7 @@ function ProductPage() {
           <div className="rounded-xl border border-border bg-card p-5" id="ingredients">
             <h2 className="font-bold text-foreground">উপাদান</h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Gynecomastia: Phytolacca Decandra, Ferrum Metallicum, Thuja Occidentalis। Testo Balance: Lycopodium
-              Clavatum, Calcarea Carbonica, Baryta Carbonica।
+              উপাদানের পূর্ণ তালিকা প্রতিটি বোতলের গায়ে মুদ্রিত আছে।
             </p>
           </div>
         </section>
@@ -228,10 +226,24 @@ function ProductPage() {
 
           <div className="mt-4 rounded-xl border-2 border-primary/40 bg-secondary/40 p-4 text-center">
             <p className="text-sm text-foreground">
-              পণ্যটি সম্পর্কে আরও জানতে বা অর্ডার করতে নিচের বাটনে চাপ দিন। মূল্য, মজুত ও ডেলিভারির তথ্য WhatsApp-এ
-              নিশ্চিত করে নিন।
+              পণ্যটি অর্ডার করতে নিচের বাটনে চাপ দিন। অর্ডারের পর আমরা ফোন করে নিশ্চিত করব।
             </p>
             <OrderButton className="mt-3" />
+          </div>
+        </section>
+
+        <section className="mt-10">
+          <h2 className="text-xl font-bold text-foreground">ভিডিও</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {reviewVideos.map((url, i) => (
+              <div key={i} className="aspect-video overflow-hidden rounded-xl border border-border bg-card">
+                {url ? (
+                  <iframe allowFullScreen className="size-full" src={url} title={`ভিডিও ${i + 1}`} />
+                ) : (
+                  <div className="flex size-full items-center justify-center text-sm text-muted-foreground">ভিডিও শীঘ্রই যুক্ত হবে</div>
+                )}
+              </div>
+            ))}
           </div>
         </section>
 
