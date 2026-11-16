@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Keep the single-product offer page and its product information on the `/` route; the initial view is the customer-facing product page.
+- Keep product imagery in Lovable Assets and link order inquiries to the merchant's published WhatsApp contact; no tracking pixel is configured by default.
