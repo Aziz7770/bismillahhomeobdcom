@@ -1,3 +1,6 @@
 - [x] Check the reported React module error and run the existing hook test.
 - [x] Apply attached product-page wording, navigation removal, and video placement.
 - [x] Verify the updated product page on desktop and mobile.
+- [ ] Replace the "১০০% আসল পণ্য" badge with policy-safe wording.
+- [ ] Add the two YouTube videos.
+- [ ] Use a proper WhatsApp logo on the floating button.
