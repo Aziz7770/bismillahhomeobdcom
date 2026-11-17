@@ -43,12 +43,16 @@ function CheckoutPage() {
     setStatus("sending");
     try {
       const eventId = crypto.randomUUID();
+      const testCode = new URLSearchParams(window.location.search).get("meta_test_code");
+      const testEventCode = testCode && /^TEST\d{1,20}$/.test(testCode) ? testCode : undefined;
       const cookie = (n: string) => document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1];
-      const r = await send({ data: { ...validated.data, eventId, fbp: cookie("_fbp"), fbc: cookie("_fbc"), sourceUrl: window.location.href } });
+      const r = await send({ data: { ...validated.data, eventId, testEventCode, fbp: cookie("_fbp"), fbc: cookie("_fbc"), sourceUrl: `${window.location.origin}${window.location.pathname}` } });
       if (r.ok) {
-        // Same eventID as the server event so Meta counts the order once.
-        (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Purchase", { currency: "BDT", value: 1450 }, { eventID: eventId });
         setStatus("done");
+        // Same eventID as the server event so Meta counts the order once.
+        try {
+          if (!testEventCode) (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Purchase", { currency: "BDT", value: 1450 }, { eventID: eventId });
+        } catch { /* Tracking blockers must not turn a delivered order into a failed order. */ }
       }
       else { setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। অনুগ্রহ করে ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।"); }
     } catch {

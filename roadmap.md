@@ -18,3 +18,4 @@
 - [x] Restore the three original YouTube videos.
 - [x] Accept Bengali/English phone digits and flexible nonempty addresses; checkout test reached success in preview (Hostinger delivery remains unverified).
 - [x] Accept any formatted 11-digit Bengali/English number, optional address/name, and explicit missing district/thana errors; verified successful preview orders on desktop/mobile.
+- [x] Reproduced a successful order appearing failed when browser tracking throws; isolated tracking failures and verified Meta accepted TEST67012 events on desktop/mobile.

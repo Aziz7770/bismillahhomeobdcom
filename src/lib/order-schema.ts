@@ -13,6 +13,7 @@ export const orderSchema = z.object({
   fbp: z.string().trim().max(200).optional(),
   fbc: z.string().trim().max(200).optional(),
   sourceUrl: z.string().trim().max(500).optional(),
+  testEventCode: z.string().regex(/^TEST\d{1,20}$/).optional(),
 });
 
 export type OrderInput = z.infer<typeof orderSchema>;

@@ -13,6 +13,7 @@ async function sha256(v: string) {
 }
 
 async function sendMetaPurchase(data: z.infer<typeof orderSchema>) {
+  try {
   const token = process.env["META_CAPI_ACCESS_TOKEN"];
   if (!token || !data.eventId) return;
   const ip = getRequestHeader("cf-connecting-ip") ?? getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim();
@@ -33,15 +34,17 @@ async function sendMetaPurchase(data: z.infer<typeof orderSchema>) {
     },
     custom_data: { currency: "BDT", value: ORDER_VALUE_BDT },
   };
-  try {
     const res = await fetch(`https://graph.facebook.com/v21.0/${META_DATASET_ID}/events?access_token=${encodeURIComponent(token)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: [event] }),
+      body: JSON.stringify({ data: [event], ...(data.testEventCode ? { test_event_code: data.testEventCode } : {}) }),
     });
-    if (!res.ok) console.error(`Meta CAPI failed [${res.status}]: ${await res.text()}`);
+    if (!res.ok) { console.error(`Meta CAPI failed [${res.status}]`); return false; }
+    const result = await res.json() as { events_received?: number };
+    return result.events_received === 1;
   } catch (e) {
-    console.error("Meta CAPI error", e);
+    console.error("Meta CAPI delivery failed");
+    return false;
   }
 }
 
@@ -60,7 +63,7 @@ export const submitOrder = createServerFn({ method: "POST" })
       return { ok: false as const, error: "not_configured" };
     }
     const text = [
-      "<b>🛒 নতুন অর্ডার</b>",
+      data.testEventCode ? "<b>🧪 পরীক্ষামূলক অর্ডার — ডেলিভারি করবেন না</b>" : "<b>🛒 নতুন অর্ডার</b>",
       "পণ্য: হোমিও কম্বো প্যাক × ১ — ৳১৪৫০",
       `নাম: ${esc(data.name)}`,
       `মোবাইল: ${esc(data.phone)}`,
@@ -80,9 +83,11 @@ export const submitOrder = createServerFn({ method: "POST" })
       body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }),
     });
     if (!res.ok) {
-      console.error(`Telegram send failed [${res.status}]: ${await res.text()}`);
+      console.error(`Telegram send failed [${res.status}]`);
       return { ok: false as const, error: "send_failed" };
     }
-    await sendMetaPurchase(data);
-    return { ok: true as const };
+    const telegram = await res.json() as { ok?: boolean };
+    if (telegram.ok !== true) return { ok: false as const, error: "send_failed" };
+    const trackingAccepted = await sendMetaPurchase(data);
+    return { ok: true as const, trackingAccepted: trackingAccepted === true };
   });
