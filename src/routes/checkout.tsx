@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { firePixel, metaContext, trackMetaEvent } from "@/lib/meta-track";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
@@ -36,10 +36,7 @@ function CheckoutPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [err, setErr] = useState("");
   const [upazilaChoice, setUpazilaChoice] = useState("");
-  const tracked = useRef(false);
   useEffect(() => {
-    if (tracked.current) return;
-    tracked.current = true;
     const t = setTimeout(() => { void trackMetaEvent("InitiateCheckout"); }, 800);
     return () => clearTimeout(t);
   }, []);

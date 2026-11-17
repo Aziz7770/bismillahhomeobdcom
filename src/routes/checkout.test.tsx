@@ -36,3 +36,19 @@ it("forwards the order to the hosted endpoint when this copy has no order creden
   expect(fetchMock.mock.calls[0]?.[0]).toBe("https://bismillahhomeobdcom.lovable.app/api/public/order");
   vi.unstubAllGlobals();
 });
+it("sends the browser Purchase once with the same event ID the server uses", async () => {
+  send.mockResolvedValue({ ok: true, trackingAccepted: true });
+  const fbq = vi.fn();
+  Object.assign(window, { fbq });
+  const Component = (Route as unknown as { component: () => React.ReactNode }).component;
+  render(<Component />);
+  fireEvent.change(screen.getByLabelText("আপনার নাম *"), { target: { value: "Test" } });
+  fireEvent.change(screen.getByLabelText("মোবাইল নম্বর *"), { target: { value: "01312918280" } });
+  fireEvent.change(screen.getByLabelText("জেলা *"), { target: { value: "ঢাকা" } });
+  fireEvent.change(screen.getByLabelText("থানা / উপজেলা *"), { target: { value: "সাভার" } });
+  fireEvent.click(screen.getByRole("button", { name: "অর্ডার কনফার্ম করুন" }));
+  await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
+  const purchases = fbq.mock.calls.filter((c) => c[1] === "Purchase");
+  expect(purchases).toHaveLength(1);
+  expect(purchases[0]?.[3]).toEqual({ eventID: send.mock.calls[0]?.[0].data.eventId });
+});
