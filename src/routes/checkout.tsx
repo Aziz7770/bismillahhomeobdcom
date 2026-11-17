@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
-import productPhoto from "@/assets/gynecomastia-combo-product.jpg.asset.json";
+const productPhoto = { url: "/images/product.png" };
 import { submitOrder } from "@/lib/order.functions";
 import { districts, upazilasByDistrict } from "@/lib/bd-locations";
 
