@@ -1,5 +1,5 @@
 - [x] Check the reported React module error and run the existing hook test.
-- [ ] Preserve Hostinger videos during updates — waiting for the user's deployment method; no Hostinger workflow or access is available in this project.
+- [ ] Preserve Hostinger videos during updates — owner uses manual ZIP upload; waiting for the owner to upload the 3 MP4s here so they ship inside the site files.
 - [x] Apply attached product-page wording, navigation removal, and video placement.
 - [x] Verify the updated product page on desktop and mobile.
 - [x] Replace the "১০০% আসল পণ্য" badge with policy-safe wording.
@@ -14,4 +14,4 @@
 - [x] Badge text "গোপনীয় ও নিরাপদ ডেলিভারি"; order button non-red (orange).
 - [x] Review the full page and suggest improvements.
 - [x] Hosted videos play from the merchant site (files fixed on hosting).
-- [ ] Meta Pixel/CAPI for dataset 2295398234343731 only: not installed — the condition-specific health product makes events sensitive health data (blocked by Meta data rules, not by access).
+- [x] Meta Pixel + CAPI (PageView, Purchase) for dataset 2295398234343731 installed at owner request.
