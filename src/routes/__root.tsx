@@ -149,6 +149,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  // The head script counts the first page; count in-app page changes (e.g. to /checkout) too.
+  useEffect(() => {
+    return router.subscribe("onResolved", (event) => {
+      if (event.fromLocation && event.fromLocation.pathname !== event.toLocation.pathname) {
+        (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq?.("track", "PageView");
+      }
+    });
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
