@@ -13,4 +13,4 @@
 - [x] Badge text "গোপনীয় ও নিরাপদ ডেলিভারি"; order button non-red (orange).
 - [x] Review the full page and suggest improvements.
 - [x] Hosted videos play from the merchant site (files fixed on hosting).
-- [ ] Assess and configure requested Meta Pixel/server-side measurement after policy, account access and consent are resolved.
+- [ ] Meta Pixel/CAPI for dataset 2295398234343731 only: not installed — the condition-specific health product makes events sensitive health data (blocked by Meta data rules, not by access).
