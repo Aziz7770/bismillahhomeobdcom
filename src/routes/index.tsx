@@ -71,11 +71,11 @@ const infoBlocks = [
   },
 ];
 
-// Paste YouTube/Facebook embed URLs here (e.g. https://www.youtube.com/embed/VIDEO_ID)
+// Self-hosted MP4 video URLs
 const reviewVideos: string[] = [
-  "https://www.youtube-nocookie.com/embed/7lM9EYw5M4o?rel=0&playsinline=1",
-  "https://www.youtube-nocookie.com/embed/ZwCaDCjix10?rel=0&playsinline=1",
-  "https://www.youtube-nocookie.com/embed/wbli9UMzlAw?rel=0&playsinline=1",
+  "https://bismillahhomeobd.com/1.mp4",
+  "https://bismillahhomeobd.com/2.mp4",
+  "https://bismillahhomeobd.com/3.mp4",
 ];
 
 const faqs = [
@@ -210,12 +210,12 @@ function ProductPage() {
             {reviewVideos.map((url, i) => (
               <div key={i} className="aspect-video overflow-hidden rounded-xl border border-border bg-card">
                 {url ? (
-                  <iframe
-                    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    className="size-full"
-                    loading="lazy"
-                    referrerPolicy="strict-origin-when-cross-origin"
+                  <video
+                    className="size-full bg-foreground object-contain"
+                    controls
+                    controlsList="nodownload"
+                    playsInline
+                    preload="metadata"
                     src={url}
                     title={`ভিডিও ${i + 1}`}
                   />
