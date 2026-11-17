@@ -32,4 +32,4 @@ use the editor.
 ## Project rules
 
 - Keep the single-product offer page and its product information on the `/` route; the initial view is the customer-facing product page.
-- Keep product imagery in Lovable Assets and link order inquiries to the merchant's published WhatsApp contact; no tracking pixel is configured by default.
+- Keep product imagery and logo as real files in public/images so they load on any host (self-hosted copies cannot serve Lovable CDN paths).

@@ -13,8 +13,8 @@ import {
 } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import productPhoto from "@/assets/gynecomastia-combo-product.jpg.asset.json";
-import shopLogo from "@/assets/bismillah-homeo-logo.png.asset.json";
+const productPhoto = { url: "/images/product.png" };
+const shopLogo = { url: "/images/logo.png" };
 
 const facebookPageUrl = "https://www.facebook.com/share/1BuaYq83s8/";
 
@@ -75,6 +75,7 @@ const infoBlocks = [
 const reviewVideos: string[] = [
   "https://www.youtube-nocookie.com/embed/7lM9EYw5M4o?rel=0&playsinline=1",
   "https://www.youtube-nocookie.com/embed/ZwCaDCjix10?rel=0&playsinline=1",
+  "https://www.youtube-nocookie.com/embed/wbli9UMzlAw?rel=0&playsinline=1",
 ];
 
 const faqs = [
