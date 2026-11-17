@@ -5,6 +5,8 @@ import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 const productPhoto = { url: "/images/product.png" };
 import { submitOrder } from "@/lib/order.functions";
+import { orderSchema } from "@/lib/order-schema";
+import { Button } from "@/components/ui/button";
 import { districts, upazilasByDistrict } from "@/lib/bd-locations";
 
 export const Route = createFileRoute("/checkout")({
@@ -36,12 +38,13 @@ function CheckoutPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
-    if (!/^01[3-9]\d{8}$/.test(form.phone.trim())) return setErr("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01XXXXXXXXX)।");
+    const validated = orderSchema.safeParse({ ...form, upazila: upazilaChoice === OTHER ? form.upazila : upazilaChoice });
+    if (!validated.success) return setErr(validated.error.issues[0]?.message ?? "সব ঘর সঠিকভাবে পূরণ করুন।");
     setStatus("sending");
     try {
       const eventId = crypto.randomUUID();
       const cookie = (n: string) => document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1];
-      const r = await send({ data: { ...form, upazila: upazilaChoice === OTHER ? form.upazila : upazilaChoice, eventId, fbp: cookie("_fbp"), fbc: cookie("_fbc"), sourceUrl: window.location.href } });
+      const r = await send({ data: { ...validated.data, eventId, fbp: cookie("_fbp"), fbc: cookie("_fbc"), sourceUrl: window.location.href } });
       if (r.ok) {
         // Same eventID as the server event so Meta counts the order once.
         (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Purchase", { currency: "BDT", value: 1450 }, { eventID: eventId });
@@ -82,7 +85,7 @@ function CheckoutPage() {
                   <input className={`${input} mt-1`} maxLength={80} onChange={set("name")} placeholder="পূর্ণ নাম" required value={form.name} />
                 </label>
                 <label className="text-sm text-foreground">মোবাইল নম্বর *
-                  <input className={`${input} mt-1`} inputMode="numeric" maxLength={11} onChange={set("phone")} placeholder="01XXXXXXXXX" required value={form.phone} />
+                  <input className={`${input} mt-1`} type="tel" inputMode="numeric" maxLength={11} onChange={set("phone")} placeholder="01XXXXXXXXX / ০১XXXXXXXXX" required value={form.phone} />
                 </label>
                 <label className="text-sm text-foreground">জেলা *
                   <select className={`${input} mt-1`} onChange={(e) => { setForm({ ...form, district: e.target.value, upazila: "" }); setUpazilaChoice(""); }} required value={form.district}>
@@ -115,10 +118,10 @@ function CheckoutPage() {
                 <span><span className="block font-semibold text-foreground">ক্যাশ অন ডেলিভারি</span><span className="text-xs text-muted-foreground">পণ্য হাতে পেয়ে টাকা দিন</span></span>
               </div>
             </section>
-            {err && <p className="text-sm font-medium text-destructive">{err}</p>}
-            <button className="h-11 w-full rounded-md bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60" disabled={status === "sending"} type="submit">
+            {err && <p role="alert" className="text-sm font-medium text-destructive">{err}</p>}
+            <Button className="h-11 w-full" disabled={status === "sending"} type="submit">
               {status === "sending" ? "পাঠানো হচ্ছে..." : "অর্ডার কনফার্ম করুন"}
-            </button>
+            </Button>
           </div>
           <aside className="h-fit rounded-xl border border-border bg-card p-6">
             <h2 className="text-lg font-bold text-foreground">আপনার অর্ডার</h2>

@@ -1,19 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
-
-const orderSchema = z.object({
-  name: z.string().trim().min(2).max(80),
-  phone: z.string().trim().regex(/^01[3-9]\d{8}$/),
-  district: z.string().trim().min(2).max(40),
-  upazila: z.string().trim().min(2).max(60),
-  address: z.string().trim().min(5).max(300),
-  note: z.string().trim().max(300).optional().default(""),
-  eventId: z.string().trim().max(64).optional(),
-  fbp: z.string().trim().max(200).optional(),
-  fbc: z.string().trim().max(200).optional(),
-  sourceUrl: z.string().trim().max(500).optional(),
-});
+import { orderSchema } from "./order-schema";
 
 // Only dataset "combo set". Order value is the fixed combo price.
 const META_DATASET_ID = "2295398234343731";
@@ -57,7 +45,7 @@ async function sendMetaPurchase(data: z.infer<typeof orderSchema>) {
   }
 }
 
-export type OrderInput = z.infer<typeof orderSchema>;
+export type { OrderInput } from "./order-schema";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 

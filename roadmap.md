@@ -1,5 +1,5 @@
 - [x] Check the reported React module error and run the existing hook test.
-- [ ] Preserve Hostinger videos during updates — owner uses manual ZIP upload; waiting for the owner to upload the 3 MP4s here so they ship inside the site files.
+- [x] Replace unreachable Hostinger videos with the original YouTube players at the owner's request; no MP4 upload needed.
 - [x] Apply attached product-page wording, navigation removal, and video placement.
 - [x] Verify the updated product page on desktop and mobile.
 - [x] Replace the "১০০% আসল পণ্য" badge with policy-safe wording.
@@ -15,3 +15,5 @@
 - [x] Review the full page and suggest improvements.
 - [x] Hosted videos play from the merchant site (files fixed on hosting).
 - [x] Meta Pixel + CAPI (PageView, Purchase) for dataset 2295398234343731 installed at owner request.
+- [x] Restore the three original YouTube videos.
+- [x] Accept Bengali/English phone digits and flexible nonempty addresses; checkout test reached success in preview (Hostinger delivery remains unverified).

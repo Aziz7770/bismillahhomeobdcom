@@ -12,7 +12,6 @@ import {
   Droplets,
 } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ProductVideo } from "@/components/product-video";
 
 const productPhoto = { url: "/images/product.png" };
 const shopLogo = { url: "/images/logo.png" };
@@ -72,11 +71,11 @@ const infoBlocks = [
   },
 ];
 
-// Self-hosted MP4 video URLs
+// Original YouTube videos; independent of merchant hosting uploads.
 const reviewVideos: string[] = [
-  "https://bismillahhomeobd.com/videoclip1.mp4",
-  "https://bismillahhomeobd.com/videoclip2.mp4",
-  "https://bismillahhomeobd.com/videoclip3.mp4",
+  "7lM9EYw5M4o",
+  "ZwCaDCjix10",
+  "wbli9UMzlAw",
 ];
 
 const faqs = [
@@ -208,8 +207,8 @@ function ProductPage() {
         <section className="mt-10">
           <h2 className="text-xl font-bold text-foreground">গ্রাহকের বাস্তব অভিজ্ঞতা এবং বিস্তারিত</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {reviewVideos.map((url, i) => (
-              <ProductVideo key={url} url={url} number={i + 1} />
+            {reviewVideos.map((id, i) => (
+              <iframe key={id} className="aspect-video w-full rounded-xl border border-border bg-card" src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`} title={`ভিডিও ${i + 1}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
             ))}
           </div>
         </section>
