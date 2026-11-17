@@ -12,6 +12,7 @@ import {
   Droplets,
 } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ProductVideo } from "@/components/product-video";
 
 const productPhoto = { url: "/images/product.png" };
 const shopLogo = { url: "/images/logo.png" };
@@ -208,21 +209,7 @@ function ProductPage() {
           <h2 className="text-xl font-bold text-foreground">গ্রাহকের বাস্তব অভিজ্ঞতা এবং বিস্তারিত</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {reviewVideos.map((url, i) => (
-              <div key={i} className="aspect-video overflow-hidden rounded-xl border border-border bg-card">
-                {url ? (
-                  <video
-                    className="size-full bg-foreground object-contain"
-                    controls
-                    controlsList="nodownload"
-                    playsInline
-                    preload="metadata"
-                    src={url}
-                    title={`ভিডিও ${i + 1}`}
-                  />
-                ) : (
-                  <div className="flex size-full items-center justify-center text-sm text-muted-foreground">ভিডিও শীঘ্রই যুক্ত হবে</div>
-                )}
-              </div>
+              <ProductVideo key={url} url={url} number={i + 1} />
             ))}
           </div>
         </section>

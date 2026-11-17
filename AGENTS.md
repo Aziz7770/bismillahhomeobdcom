@@ -33,3 +33,4 @@ use the editor.
 
 - Keep the single-product offer page and its product information on the `/` route; the initial view is the customer-facing product page.
 - Keep product imagery and logo as real files in public/images so they load on any host (self-hosted copies cannot serve Lovable CDN paths).
+- Render hosted product videos through ProductVideo with an error/retry state so missing media never leaves an unexplained blank player.
