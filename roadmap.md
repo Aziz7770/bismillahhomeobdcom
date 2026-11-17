@@ -1,4 +1,5 @@
 - [x] Check the reported React module error and run the existing hook test.
+- [ ] Preserve Hostinger videos during updates — waiting for the user's deployment method; no Hostinger workflow or access is available in this project.
 - [x] Apply attached product-page wording, navigation removal, and video placement.
 - [x] Verify the updated product page on desktop and mobile.
 - [x] Replace the "১০০% আসল পণ্য" badge with policy-safe wording.
