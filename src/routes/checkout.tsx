@@ -35,7 +35,7 @@ function CheckoutPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [err, setErr] = useState("");
   const [upazilaChoice, setUpazilaChoice] = useState("");
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => { setErr(""); setForm({ ...form, [k]: e.target.value }); };
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
