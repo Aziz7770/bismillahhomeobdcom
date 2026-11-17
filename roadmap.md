@@ -12,5 +12,5 @@
 - [x] Use the merchant's own logo.
 - [x] Badge text "গোপনীয় ও নিরাপদ ডেলিভারি"; order button non-red (orange).
 - [x] Review the full page and suggest improvements.
-- [ ] Diagnose blank hosted videos and add a visible failure state; restore playback when working files are supplied.
+- [x] Hosted videos play from the merchant site (files fixed on hosting).
 - [ ] Assess and configure requested Meta Pixel/server-side measurement after policy, account access and consent are resolved.
