@@ -17,3 +17,4 @@
 - [x] Meta Pixel + CAPI (PageView, Purchase) for dataset 2295398234343731 installed at owner request.
 - [x] Restore the three original YouTube videos.
 - [x] Accept Bengali/English phone digits and flexible nonempty addresses; checkout test reached success in preview (Hostinger delivery remains unverified).
+- [x] Accept any formatted 11-digit Bengali/English number, optional address/name, and explicit missing district/thana errors; verified successful preview orders on desktop/mobile.

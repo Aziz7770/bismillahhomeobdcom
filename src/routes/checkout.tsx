@@ -39,7 +39,7 @@ function CheckoutPage() {
     e.preventDefault();
     setErr("");
     const validated = orderSchema.safeParse({ ...form, upazila: upazilaChoice === OTHER ? form.upazila : upazilaChoice });
-    if (!validated.success) return setErr(validated.error.issues[0]?.message ?? "সব ঘর সঠিকভাবে পূরণ করুন।");
+    if (!validated.success) return setErr(validated.error.issues.map((issue) => issue.message).join(" "));
     setStatus("sending");
     try {
       const eventId = crypto.randomUUID();
@@ -52,7 +52,7 @@ function CheckoutPage() {
       }
       else { setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। অনুগ্রহ করে ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।"); }
     } catch {
-      setStatus("error"); setErr("সব ঘর সঠিকভাবে পূরণ করুন।");
+      setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন অথবা ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।");
     }
   }
 
@@ -76,16 +76,16 @@ function CheckoutPage() {
           <ArrowLeft className="size-3" /> পণ্যের পাতায় ফিরুন
         </Link>
         <h1 className="mt-3 text-3xl font-bold text-foreground">চেকআউট</h1>
-        <form className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]" onSubmit={onSubmit}>
+        <form className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]" onSubmit={onSubmit} noValidate>
           <div className="space-y-4">
             <section className="rounded-xl border border-border bg-card p-6">
               <h2 className="text-lg font-bold text-foreground">ডেলিভারি তথ্য</h2>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <label className="text-sm text-foreground">আপনার নাম *
-                  <input className={`${input} mt-1`} maxLength={80} onChange={set("name")} placeholder="পূর্ণ নাম" required value={form.name} />
+                <label className="text-sm text-foreground">আপনার নাম (ঐচ্ছিক)
+                  <input className={`${input} mt-1`} maxLength={80} onChange={set("name")} placeholder="পূর্ণ নাম" value={form.name} />
                 </label>
                 <label className="text-sm text-foreground">মোবাইল নম্বর *
-                  <input className={`${input} mt-1`} type="tel" inputMode="numeric" maxLength={11} onChange={set("phone")} placeholder="01XXXXXXXXX / ০১XXXXXXXXX" required value={form.phone} />
+                  <input className={`${input} mt-1`} type="tel" inputMode="numeric" maxLength={40} onChange={set("phone")} placeholder="১১ সংখ্যার নম্বর" required value={form.phone} />
                 </label>
                 <label className="text-sm text-foreground">জেলা *
                   <select className={`${input} mt-1`} onChange={(e) => { setForm({ ...form, district: e.target.value, upazila: "" }); setUpazilaChoice(""); }} required value={form.district}>
@@ -104,8 +104,8 @@ function CheckoutPage() {
                   )}
                 </label>
               </div>
-              <label className="mt-4 block text-sm text-foreground">সম্পূর্ণ ঠিকানা *
-                <textarea className={`${input} mt-1 h-20 py-2`} maxLength={300} onChange={set("address")} placeholder="বাসা/ফ্ল্যাট নং, রোড, গ্রাম/এলাকা" required value={form.address} />
+              <label className="mt-4 block text-sm text-foreground">সম্পূর্ণ ঠিকানা (ঐচ্ছিক)
+                <textarea className={`${input} mt-1 h-20 py-2`} maxLength={300} onChange={set("address")} placeholder="বাসা/ফ্ল্যাট নং, রোড, গ্রাম/এলাকা" value={form.address} />
               </label>
               <label className="mt-4 block text-sm text-foreground">বিশেষ নোট (ঐচ্ছিক)
                 <input className={`${input} mt-1`} maxLength={300} onChange={set("note")} placeholder="যেকোনো বিশেষ নির্দেশনা" value={form.note} />

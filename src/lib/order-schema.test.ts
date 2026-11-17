@@ -14,8 +14,30 @@ describe("order validation", () => {
     expect(orderSchema.safeParse({ ...input, phone: "0135445210" }).success).toBe(false);
     expect(orderSchema.safeParse({ ...input, phone: "013544521089" }).success).toBe(false);
   });
-  it("accepts short nonempty delivery addresses", () => {
+  it("accepts optional addresses", () => {
     expect(orderSchema.parse({ ...input, address: " A " }).address).toBe("A");
-    expect(orderSchema.safeParse({ ...input, address: "  " }).success).toBe(false);
+    expect(orderSchema.parse({ ...input, address: "  " }).address).toBe("");
+    expect(orderSchema.parse({ ...input, address: undefined }).address).toBe("");
+  });
+  it("accepts any 11 digits without restricting the prefix", () => {
+    expect(orderSchema.parse({ ...input, phone: "12345678901" }).phone).toBe("12345678901");
+    expect(orderSchema.parse({ ...input, phone: "১২৩৪৫৬৭৮৯০১" }).phone).toBe("12345678901");
+  });
+  it("accepts formatted and mixed-script 11 digit numbers", () => {
+    expect(orderSchema.parse({ ...input, phone: "(১২৩৪৫) 678-৯০১" }).phone).toBe("12345678901");
+    expect(orderSchema.safeParse({ ...input, phone: "1234567890a" }).success).toBe(false);
+  });
+  it("accepts Bengali and English address text", () => {
+    expect(orderSchema.parse({ ...input, address: "গ্রাম" }).address).toBe("গ্রাম");
+    expect(orderSchema.parse({ ...input, address: "Village" }).address).toBe("Village");
+  });
+  it("requires district", () => {
+    expect(orderSchema.safeParse({ ...input, district: "" }).success).toBe(false);
+  });
+  it("requires thana or upazila", () => {
+    expect(orderSchema.safeParse({ ...input, upazila: "" }).success).toBe(false);
+  });
+  it("does not block an order for a missing name", () => {
+    expect(orderSchema.parse({ ...input, name: "" }).name).toBe("");
   });
 });
