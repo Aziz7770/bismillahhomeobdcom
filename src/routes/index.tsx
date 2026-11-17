@@ -74,9 +74,9 @@ const infoBlocks = [
 
 // Self-hosted MP4 video URLs
 const reviewVideos: string[] = [
-  "https://bismillahhomeobd.com/1.mp4",
-  "https://bismillahhomeobd.com/2.mp4",
-  "https://bismillahhomeobd.com/3.mp4",
+  "https://bismillahhomeobd.com/videoclip1.mp4",
+  "https://bismillahhomeobd.com/videoclip2.mp4",
+  "https://bismillahhomeobd.com/videoclip3.mp4",
 ];
 
 const faqs = [
