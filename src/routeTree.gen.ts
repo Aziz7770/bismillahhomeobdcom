@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ApiPublicMetaEventRouteImport } from './routes/api/public/meta-event'
 import { Route as ApiPublicOrderRouteImport } from './routes/api/public/order'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMetaEventRoute = ApiPublicMetaEventRouteImport.update({
+  id: '/api/public/meta-event',
+  path: '/api/public/meta-event',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicOrderRoute = ApiPublicOrderRouteImport.update({
   id: '/api/public/order',
   path: '/api/public/order',
@@ -32,30 +38,39 @@ const ApiPublicOrderRoute = ApiPublicOrderRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
+  '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/order': typeof ApiPublicOrderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
+  '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/order': typeof ApiPublicOrderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
+  '/api/public/meta-event': typeof ApiPublicMetaEventRoute
   '/api/public/order': typeof ApiPublicOrderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/checkout' | '/api/public/order'
+  fullPaths: '/' | '/checkout' | '/api/public/meta-event' | '/api/public/order'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/checkout' | '/api/public/order'
-  id: '__root__' | '/' | '/checkout' | '/api/public/order'
+  to: '/' | '/checkout' | '/api/public/meta-event' | '/api/public/order'
+  id:
+    | '__root__'
+    | '/'
+    | '/checkout'
+    | '/api/public/meta-event'
+    | '/api/public/order'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CheckoutRoute: typeof CheckoutRoute
+  ApiPublicMetaEventRoute: typeof ApiPublicMetaEventRoute
   ApiPublicOrderRoute: typeof ApiPublicOrderRoute
 }
 
@@ -75,6 +90,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/meta-event': {
+      id: '/api/public/meta-event'
+      path: '/api/public/meta-event'
+      fullPath: '/api/public/meta-event'
+      preLoaderRoute: typeof ApiPublicMetaEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/order': {
       id: '/api/public/order'
       path: '/api/public/order'
@@ -88,6 +110,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CheckoutRoute: CheckoutRoute,
+  ApiPublicMetaEventRoute: ApiPublicMetaEventRoute,
   ApiPublicOrderRoute: ApiPublicOrderRoute,
 }
 export const routeTree = rootRouteImport

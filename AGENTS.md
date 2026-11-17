@@ -38,3 +38,4 @@ use the editor.
 - Order delivery success must not depend on browser or server analytics; use an explicitly validated query test code for Meta test events without marking ordinary orders as tests.
 
 - Order delivery lives in src/lib/order-delivery.server.ts, shared by the server function and /api/public/order; self-hosted copies without credentials forward checkout to the Lovable-hosted endpoint so orders still reach Telegram.
+- Meta CAPI sending lives in src/lib/meta-capi.server.ts; Purchase is sent only by order delivery after Telegram succeeds, while browser-reported events go through a schema that rejects Purchase (self-hosted copies forward them to /api/public/meta-event) so a purchase cannot be faked or counted twice.

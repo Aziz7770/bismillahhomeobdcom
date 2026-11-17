@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { firePixel, metaContext, trackMetaEvent } from "@/lib/meta-track";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 const productPhoto = { url: "/images/product.png" };
@@ -35,6 +36,13 @@ function CheckoutPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [err, setErr] = useState("");
   const [upazilaChoice, setUpazilaChoice] = useState("");
+  const tracked = useRef(false);
+  useEffect(() => {
+    if (tracked.current) return;
+    tracked.current = true;
+    const t = setTimeout(() => { void trackMetaEvent("InitiateCheckout"); }, 800);
+    return () => clearTimeout(t);
+  }, []);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => { setErr(""); setForm({ ...form, [k]: e.target.value }); };
 
   async function onSubmit(e: React.FormEvent) {
@@ -45,10 +53,8 @@ function CheckoutPage() {
     setStatus("sending");
     try {
       const eventId = crypto.randomUUID();
-      const testCode = new URLSearchParams(window.location.search).get("meta_test_code");
-      const testEventCode = testCode && /^TEST\d{1,20}$/.test(testCode) ? testCode : undefined;
-      const cookie = (n: string) => document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1];
-      const payload = { ...validated.data, eventId, testEventCode, fbp: cookie("_fbp"), fbc: cookie("_fbc"), sourceUrl: `${window.location.origin}${window.location.pathname}` };
+      const ctx = metaContext();
+      const payload = { ...validated.data, eventId, ...ctx };
       let r: { ok: boolean; error?: string } = await send({ data: payload });
       // Self-hosted copies lack order credentials; forward to the Lovable-hosted order endpoint.
       if (!r.ok && r.error === "not_configured") {
@@ -58,9 +64,8 @@ function CheckoutPage() {
       if (r.ok) {
         setStatus("done");
         // Same eventID as the server event so Meta counts the order once.
-        try {
-          if (!testEventCode) (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Purchase", { currency: "BDT", value: 1450 }, { eventID: eventId });
-        } catch { /* Tracking blockers must not turn a delivered order into a failed order. */ }
+        // firePixel never throws: tracking blockers must not turn a delivered order into a failed order.
+        firePixel("Purchase", eventId, ctx.testEventCode);
       }
       else { setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। অনুগ্রহ করে ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।"); }
     } catch {

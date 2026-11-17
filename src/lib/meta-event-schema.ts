@@ -1,0 +1,15 @@
+import { z } from "zod";
+
+export const ORDER_VALUE_BDT = 1450;
+
+// Browser-reported events. Purchase is excluded: it is only sent by the server after a delivered order.
+export const metaBrowserEventSchema = z.object({
+  eventName: z.enum(["ViewContent", "InitiateCheckout"]),
+  eventId: z.string().trim().min(8).max(64),
+  fbp: z.string().trim().max(200).optional(),
+  fbc: z.string().trim().max(200).optional(),
+  sourceUrl: z.string().trim().max(500).optional(),
+  testEventCode: z.string().regex(/^TEST\d{1,20}$/).optional(),
+});
+
+export type MetaBrowserEvent = z.infer<typeof metaBrowserEventSchema>;

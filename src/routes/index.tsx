@@ -12,6 +12,8 @@ import {
   Droplets,
 } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+import { trackMetaEvent } from "@/lib/meta-track";
 
 const productPhoto = { url: "/images/product.png" };
 const shopLogo = { url: "/images/logo.png" };
@@ -115,6 +117,14 @@ function OrderButton({ className = "" }: { className?: string }) {
 }
 
 function ProductPage() {
+  const tracked = useRef(false);
+  useEffect(() => {
+    if (tracked.current) return;
+    tracked.current = true;
+    // Short wait so the pixel has set its _fbp cookie for server-side matching.
+    const t = setTimeout(() => { void trackMetaEvent("ViewContent"); }, 1200);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <div className="min-h-screen bg-background">
       <div className="bg-primary py-1 text-center text-xs text-primary-foreground">

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 const send = vi.hoisted(() => vi.fn());
-vi.mock("@tanstack/react-start", () => ({ useServerFn: () => send, createServerFn: () => ({ validator: () => ({ handler: () => vi.fn() }) }) }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: () => send, createServerFn: () => ({ validator: () => ({ handler: () => vi.fn().mockResolvedValue({ ok: true }) }) }) }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options, Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
 import { Route } from "./checkout";
 

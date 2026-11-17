@@ -1,0 +1,42 @@
+import { sendBrowserMetaEvent } from "./meta-event.functions";
+import { ORDER_VALUE_BDT } from "./meta-event-schema";
+
+const FALLBACK_URL = "https://bismillahhomeobdcom.lovable.app/api/public/meta-event";
+
+type Fbq = (...a: unknown[]) => void;
+
+export function metaContext() {
+  const cookie = (n: string) => document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1];
+  const testCode = new URLSearchParams(window.location.search).get("meta_test_code");
+  return {
+    testEventCode: testCode && /^TEST\d{1,20}$/.test(testCode) ? testCode : undefined,
+    fbp: cookie("_fbp"),
+    fbc: cookie("_fbc"),
+    sourceUrl: `${window.location.origin}${window.location.pathname}`,
+  };
+}
+
+/** Fires the pixel event once (unless testing); returns false if the pixel threw. */
+export function firePixel(eventName: string, eventId: string, testEventCode?: string) {
+  try {
+    if (!testEventCode) (window as unknown as { fbq?: Fbq }).fbq?.("track", eventName, { currency: "BDT", value: ORDER_VALUE_BDT, content_type: "product", content_ids: ["combo-pack"], num_items: 1 }, { eventID: eventId });
+    return true;
+  } catch { return false; }
+}
+
+/**
+ * ViewContent / InitiateCheckout via pixel AND Conversions API with one shared event_id,
+ * so Meta keeps whichever arrives and drops the duplicate. Never throws.
+ */
+export async function trackMetaEvent(eventName: "ViewContent" | "InitiateCheckout") {
+  try {
+    const eventId = crypto.randomUUID();
+    const ctx = metaContext();
+    firePixel(eventName, eventId, ctx.testEventCode);
+    const payload = { eventName, eventId, ...ctx };
+    const r = await sendBrowserMetaEvent({ data: payload });
+    if (!r.ok && "error" in r && r.error === "not_configured") {
+      await fetch(FALLBACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true });
+    }
+  } catch { /* Analytics must never break the page. */ }
+}
