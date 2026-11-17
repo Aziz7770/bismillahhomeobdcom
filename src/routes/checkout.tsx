@@ -39,8 +39,14 @@ function CheckoutPage() {
     if (!/^01[3-9]\d{8}$/.test(form.phone.trim())) return setErr("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01XXXXXXXXX)।");
     setStatus("sending");
     try {
-      const r = await send({ data: { ...form, upazila: upazilaChoice === OTHER ? form.upazila : upazilaChoice } });
-      if (r.ok) setStatus("done");
+      const eventId = crypto.randomUUID();
+      const cookie = (n: string) => document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1];
+      const r = await send({ data: { ...form, upazila: upazilaChoice === OTHER ? form.upazila : upazilaChoice, eventId, fbp: cookie("_fbp"), fbc: cookie("_fbc"), sourceUrl: window.location.href } });
+      if (r.ok) {
+        // Same eventID as the server event so Meta counts the order once.
+        (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "Purchase", { currency: "BDT", value: 1450 }, { eventID: eventId });
+        setStatus("done");
+      }
       else { setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। অনুগ্রহ করে ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।"); }
     } catch {
       setStatus("error"); setErr("সব ঘর সঠিকভাবে পূরণ করুন।");

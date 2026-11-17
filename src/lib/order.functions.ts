@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 const orderSchema = z.object({
@@ -8,7 +9,53 @@ const orderSchema = z.object({
   upazila: z.string().trim().min(2).max(60),
   address: z.string().trim().min(5).max(300),
   note: z.string().trim().max(300).optional().default(""),
+  eventId: z.string().trim().max(64).optional(),
+  fbp: z.string().trim().max(200).optional(),
+  fbc: z.string().trim().max(200).optional(),
+  sourceUrl: z.string().trim().max(500).optional(),
 });
+
+// Only dataset "combo set". Order value is the fixed combo price.
+const META_DATASET_ID = "2295398234343731";
+const ORDER_VALUE_BDT = 1450;
+
+async function sha256(v: string) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function sendMetaPurchase(data: z.infer<typeof orderSchema>) {
+  const token = process.env["META_CAPI_ACCESS_TOKEN"];
+  if (!token || !data.eventId) return;
+  const ip = getRequestHeader("cf-connecting-ip") ?? getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim();
+  const ua = getRequestHeader("user-agent");
+  const event = {
+    event_name: "Purchase",
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: data.eventId,
+    action_source: "website",
+    event_source_url: data.sourceUrl,
+    user_data: {
+      ph: [await sha256("88" + data.phone)],
+      country: [await sha256("bd")],
+      ...(ip ? { client_ip_address: ip } : {}),
+      ...(ua ? { client_user_agent: ua } : {}),
+      ...(data.fbp ? { fbp: data.fbp } : {}),
+      ...(data.fbc ? { fbc: data.fbc } : {}),
+    },
+    custom_data: { currency: "BDT", value: ORDER_VALUE_BDT },
+  };
+  try {
+    const res = await fetch(`https://graph.facebook.com/v21.0/${META_DATASET_ID}/events?access_token=${encodeURIComponent(token)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: [event] }),
+    });
+    if (!res.ok) console.error(`Meta CAPI failed [${res.status}]: ${await res.text()}`);
+  } catch (e) {
+    console.error("Meta CAPI error", e);
+  }
+}
 
 export type OrderInput = z.infer<typeof orderSchema>;
 
@@ -48,5 +95,6 @@ export const submitOrder = createServerFn({ method: "POST" })
       console.error(`Telegram send failed [${res.status}]: ${await res.text()}`);
       return { ok: false as const, error: "send_failed" };
     }
+    await sendMetaPurchase(data);
     return { ok: true as const };
   });
