@@ -12,6 +12,7 @@ it("keeps a delivered order successful when browser tracking throws", async () =
   Object.assign(window, { fbq: () => { throw new Error("blocked"); } });
   const Component = (Route as unknown as { component: () => React.ReactNode }).component;
   render(<Component />);
+  fireEvent.change(screen.getByLabelText("আপনার নাম *"), { target: { value: "Test" } });
   fireEvent.change(screen.getByLabelText("মোবাইল নম্বর *"), { target: { value: "12345678901" } });
   fireEvent.change(screen.getByLabelText("জেলা *"), { target: { value: "ঢাকা" } });
   fireEvent.change(screen.getByLabelText("থানা / উপজেলা *"), { target: { value: "সাভার" } });
@@ -19,4 +20,19 @@ it("keeps a delivered order successful when browser tracking throws", async () =
   await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
   expect(send).toHaveBeenCalledOnce();
   expect(screen.queryByRole("alert")).toBeNull();
+});
+it("forwards the order to the hosted endpoint when this copy has no order credentials", async () => {
+  send.mockResolvedValue({ ok: false, error: "not_configured" });
+  const fetchMock = vi.fn().mockResolvedValue({ json: async () => ({ ok: true, trackingAccepted: false }) });
+  vi.stubGlobal("fetch", fetchMock);
+  const Component = (Route as unknown as { component: () => React.ReactNode }).component;
+  render(<Component />);
+  fireEvent.change(screen.getByLabelText("আপনার নাম *"), { target: { value: "Test" } });
+  fireEvent.change(screen.getByLabelText("মোবাইল নম্বর *"), { target: { value: "01312918280" } });
+  fireEvent.change(screen.getByLabelText("জেলা *"), { target: { value: "ঢাকা" } });
+  fireEvent.change(screen.getByLabelText("থানা / উপজেলা *"), { target: { value: "সাভার" } });
+  fireEvent.click(screen.getByRole("button", { name: "অর্ডার কনফার্ম করুন" }));
+  await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
+  expect(fetchMock.mock.calls[0]?.[0]).toBe("https://bismillahhomeobdcom.lovable.app/api/public/order");
+  vi.unstubAllGlobals();
 });

@@ -25,6 +25,8 @@ export const Route = createFileRoute("/checkout")({
 
 const OTHER = "অন্যান্য";
 
+const ORDER_FALLBACK_URL = "https://bismillahhomeobdcom.lovable.app/api/public/order";
+
 const input = "h-10 w-full rounded-md border border-input bg-secondary/40 px-3 text-sm text-foreground outline-none focus:border-primary disabled:opacity-60";
 
 function CheckoutPage() {
@@ -46,7 +48,13 @@ function CheckoutPage() {
       const testCode = new URLSearchParams(window.location.search).get("meta_test_code");
       const testEventCode = testCode && /^TEST\d{1,20}$/.test(testCode) ? testCode : undefined;
       const cookie = (n: string) => document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1];
-      const r = await send({ data: { ...validated.data, eventId, testEventCode, fbp: cookie("_fbp"), fbc: cookie("_fbc"), sourceUrl: `${window.location.origin}${window.location.pathname}` } });
+      const payload = { ...validated.data, eventId, testEventCode, fbp: cookie("_fbp"), fbc: cookie("_fbc"), sourceUrl: `${window.location.origin}${window.location.pathname}` };
+      let r: { ok: boolean; error?: string } = await send({ data: payload });
+      // Self-hosted copies lack order credentials; forward to the Lovable-hosted order endpoint.
+      if (!r.ok && r.error === "not_configured") {
+        const res = await fetch(ORDER_FALLBACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        r = await res.json();
+      }
       if (r.ok) {
         setStatus("done");
         // Same eventID as the server event so Meta counts the order once.
@@ -85,8 +93,8 @@ function CheckoutPage() {
             <section className="rounded-xl border border-border bg-card p-6">
               <h2 className="text-lg font-bold text-foreground">ডেলিভারি তথ্য</h2>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <label className="text-sm text-foreground">আপনার নাম (ঐচ্ছিক)
-                  <input className={`${input} mt-1`} maxLength={80} onChange={set("name")} placeholder="পূর্ণ নাম" value={form.name} />
+                <label className="text-sm text-foreground">আপনার নাম *
+                  <input className={`${input} mt-1`} maxLength={80} onChange={set("name")} placeholder="পূর্ণ নাম" required value={form.name} />
                 </label>
                 <label className="text-sm text-foreground">মোবাইল নম্বর *
                   <input className={`${input} mt-1`} type="tel" inputMode="numeric" maxLength={40} onChange={set("phone")} placeholder="১১ সংখ্যার নম্বর" required value={form.phone} />
@@ -108,7 +116,7 @@ function CheckoutPage() {
                   )}
                 </label>
               </div>
-              <label className="mt-4 block text-sm text-foreground">সম্পূর্ণ ঠিকানা (ঐচ্ছিক)
+              <label className="mt-4 block text-sm text-foreground">সম্পূর্ণ ঠিকানা
                 <textarea className={`${input} mt-1 h-20 py-2`} maxLength={300} onChange={set("address")} placeholder="বাসা/ফ্ল্যাট নং, রোড, গ্রাম/এলাকা" value={form.address} />
               </label>
               <label className="mt-4 block text-sm text-foreground">বিশেষ নোট (ঐচ্ছিক)

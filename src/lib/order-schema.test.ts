@@ -37,7 +37,8 @@ describe("order validation", () => {
   it("requires thana or upazila", () => {
     expect(orderSchema.safeParse({ ...input, upazila: "" }).success).toBe(false);
   });
-  it("does not block an order for a missing name", () => {
-    expect(orderSchema.parse({ ...input, name: "" }).name).toBe("");
+  it("requires a name", () => {
+    expect(orderSchema.safeParse({ ...input, name: "" }).success).toBe(false);
+    expect(orderSchema.safeParse({ ...input, name: "   " }).success).toBe(false);
   });
 });
