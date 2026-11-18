@@ -28,6 +28,11 @@ const OTHER = "অন্যান্য";
 
 const ORDER_FALLBACK_URL = "https://bismillahhomeobdcom.lovable.app/api/public/order";
 
+function makeEventId() {
+  try { if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID(); } catch { /* older webviews */ }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 const input = "h-10 w-full rounded-md border border-input bg-secondary/40 px-3 text-sm text-foreground outline-none focus:border-primary disabled:opacity-60";
 
 function CheckoutPage() {
@@ -48,24 +53,28 @@ function CheckoutPage() {
     const validated = orderSchema.safeParse({ ...form, upazila: upazilaChoice === OTHER ? form.upazila : upazilaChoice });
     if (!validated.success) return setErr(validated.error.issues.map((issue) => issue.message).join(" "));
     setStatus("sending");
+    // Facebook's in-app browser can lack crypto.randomUUID or block cookies; tracking data is optional and never stops an order.
+    const eventId = makeEventId();
+    let ctx: ReturnType<typeof metaContext> | Record<string, never> = {};
+    try { ctx = metaContext(); } catch { /* optional */ }
+    const payload = { ...validated.data, eventId, ...ctx };
+    let ok = false;
     try {
-      const eventId = crypto.randomUUID();
-      const ctx = metaContext();
-      const payload = { ...validated.data, eventId, ...ctx };
-      let r: { ok: boolean; error?: string } = await send({ data: payload });
-      // Self-hosted copies lack order credentials; forward to the Lovable-hosted order endpoint.
-      if (!r.ok && r.error === "not_configured") {
+      const r: { ok: boolean; error?: string } = await send({ data: payload });
+      ok = r.ok;
+    } catch { /* fall through to the hosted endpoint */ }
+    // Any failure here (self-hosted copy without credentials, network hiccup) retries via the Lovable-hosted order endpoint.
+    for (let attempt = 0; !ok && attempt < 2; attempt++) {
+      try {
         const res = await fetch(ORDER_FALLBACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-        r = await res.json();
-      }
-      if (r.ok) {
-        setStatus("done");
-        // Same eventID as the server event so Meta counts the order once.
-        // firePixel never throws: tracking blockers must not turn a delivered order into a failed order.
-        firePixel("Purchase", eventId, ctx.testEventCode);
-      }
-      else { setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। অনুগ্রহ করে ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।"); }
-    } catch {
+        ok = ((await res.json()) as { ok?: boolean }).ok === true;
+      } catch { /* retry once */ }
+    }
+    if (ok) {
+      setStatus("done");
+      // Same eventID as the server event so Meta counts the order once. firePixel never throws.
+      firePixel("Purchase", eventId, "testEventCode" in ctx ? ctx.testEventCode : undefined);
+    } else {
       setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন অথবা ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।");
     }
   }

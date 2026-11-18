@@ -30,7 +30,7 @@ export function firePixel(eventName: string, eventId: string, testEventCode?: st
  */
 export async function trackMetaEvent(eventName: "ViewContent" | "InitiateCheckout") {
   try {
-    const eventId = crypto.randomUUID();
+    const eventId = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
     const ctx = metaContext();
     firePixel(eventName, eventId, ctx.testEventCode);
     const payload = { eventName, eventId, ...ctx };

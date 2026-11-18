@@ -52,3 +52,21 @@ it("sends the browser Purchase once with the same event ID the server uses", asy
   expect(purchases).toHaveLength(1);
   expect(purchases[0]?.[3]).toEqual({ eventID: send.mock.calls[0]?.[0].data.eventId });
 });
+it("still delivers the order in browsers without crypto.randomUUID when the first send throws", async () => {
+  send.mockRejectedValue(new Error("network"));
+  const fetchMock = vi.fn().mockResolvedValue({ json: async () => ({ ok: true, trackingAccepted: false }) });
+  vi.stubGlobal("fetch", fetchMock);
+  const orig = crypto.randomUUID;
+  Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
+  const Component = (Route as unknown as { component: () => React.ReactNode }).component;
+  render(<Component />);
+  fireEvent.change(screen.getByLabelText("আপনার নাম *"), { target: { value: "Test" } });
+  fireEvent.change(screen.getByLabelText("মোবাইল নম্বর *"), { target: { value: "01312918280" } });
+  fireEvent.change(screen.getByLabelText("জেলা *"), { target: { value: "ঢাকা" } });
+  fireEvent.change(screen.getByLabelText("থানা / উপজেলা *"), { target: { value: "সাভার" } });
+  fireEvent.click(screen.getByRole("button", { name: "অর্ডার কনফার্ম করুন" }));
+  await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
+  expect(fetchMock.mock.calls[0]?.[0]).toBe("https://bismillahhomeobdcom.lovable.app/api/public/order");
+  Object.defineProperty(crypto, "randomUUID", { value: orig, configurable: true });
+  vi.unstubAllGlobals();
+});
