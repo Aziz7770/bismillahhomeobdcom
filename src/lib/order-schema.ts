@@ -9,11 +9,12 @@ export const orderSchema = z.object({
   upazila: z.string().trim().min(1, "থানা / উপজেলা পূরণ করা হয়নি।").max(60),
   address: z.string().trim().max(300).optional().default(""),
   note: z.string().trim().max(300).optional().default(""),
-  eventId: z.string().trim().max(64).optional(),
-  fbp: z.string().trim().max(200).optional(),
-  fbc: z.string().trim().max(200).optional(),
-  sourceUrl: z.string().trim().max(500).optional(),
-  testEventCode: z.string().regex(/^TEST\d{1,20}$/).optional(),
+  // Tracking fields are optional extras: an odd or overlong value (e.g. a long Facebook click ID) is dropped, never blocks the order.
+  eventId: z.string().trim().min(1).max(64).optional().catch(undefined),
+  fbp: z.string().trim().max(1000).optional().catch(undefined),
+  fbc: z.string().trim().max(1000).optional().catch(undefined),
+  sourceUrl: z.string().trim().max(500).optional().catch(undefined),
+  testEventCode: z.string().regex(/^TEST\d{1,20}$/).optional().catch(undefined),
 });
 
 export type OrderInput = z.infer<typeof orderSchema>;

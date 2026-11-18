@@ -42,3 +42,14 @@ describe("order validation", () => {
     expect(orderSchema.safeParse({ ...input, name: "   " }).success).toBe(false);
   });
 });
+describe("tracking data never blocks an order", () => {
+  it("accepts a long Facebook click ID", () => {
+    const fbc = `fb.1.1700000000000.${"x".repeat(400)}`;
+    expect(orderSchema.parse({ ...input, fbc }).fbc).toBe(fbc);
+  });
+  it("drops invalid tracking values instead of rejecting the order", () => {
+    const r = orderSchema.safeParse({ ...input, fbc: "x".repeat(5000), eventId: "y".repeat(200), testEventCode: "bad", sourceUrl: "z".repeat(900) });
+    expect(r.success).toBe(true);
+    expect(r.success && [r.data.fbc, r.data.eventId, r.data.testEventCode, r.data.sourceUrl]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+});
