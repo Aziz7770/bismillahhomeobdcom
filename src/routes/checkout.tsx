@@ -59,17 +59,20 @@ function CheckoutPage() {
     try { ctx = metaContext(); } catch { /* optional */ }
     const payload = { ...validated.data, eventId, ...ctx };
     let ok = false;
-    try {
-      const r: { ok: boolean; error?: string } = await send({ data: payload });
-      ok = r.ok;
-    } catch { /* fall through to the hosted endpoint */ }
-    // Any failure here (self-hosted copy without credentials, network hiccup) retries via the Lovable-hosted order endpoint.
-    for (let attempt = 0; !ok && attempt < 2; attempt++) {
+    const postHosted = async () => {
       try {
         const res = await fetch(ORDER_FALLBACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-        ok = ((await res.json()) as { ok?: boolean }).ok === true;
-      } catch { /* retry once */ }
-    }
+        return ((await res.json()) as { ok?: boolean }).ok === true;
+      } catch { return false; }
+    };
+    const viaServer = async () => {
+      try { return (await send({ data: payload })).ok === true; } catch { return false; }
+    };
+    // On the owner's own domain (Hostinger) the local server has no order credentials and sits behind
+    // Hostinger's bot check, so send straight to the Lovable-hosted endpoint first.
+    const ownDomain = !/(\.lovable\.app|localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+    const attempts = ownDomain ? [postHosted, postHosted, viaServer] : [viaServer, postHosted, postHosted];
+    for (const attempt of attempts) { if (ok) break; ok = await attempt(); }
     if (ok) {
       setStatus("done");
       // Same eventID as the server event so Meta counts the order once. firePixel never throws.
