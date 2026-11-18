@@ -21,3 +21,4 @@
 - [x] Reproduced a successful order appearing failed when browser tracking throws; isolated tracking failures and verified Meta accepted TEST67012 events on desktop/mobile.
 - [x] Name required, address label without "ঐচ্ছিক" (still optional); Hostinger orders failed with not_configured — checkout now forwards to the Lovable-hosted order endpoint.
 - [x] ViewContent + InitiateCheckout + Purchase via pixel and Conversions API with shared event_id dedup; Meta accepted TEST67012 server events.
+- [x] Facebook domain verification meta tag in site head; published to lovable.app (Hostinger needs ZIP upload).
