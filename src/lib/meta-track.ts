@@ -34,9 +34,10 @@ export async function trackMetaEvent(eventName: "ViewContent" | "InitiateCheckou
     const ctx = metaContext();
     firePixel(eventName, eventId, ctx.testEventCode);
     const payload = { eventName, eventId, ...ctx };
-    const r = await sendBrowserMetaEvent({ data: payload });
-    if (!r.ok && "error" in r && r.error === "not_configured") {
-      await fetch(FALLBACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true });
-    }
+    const postHosted = () => fetch(FALLBACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true });
+    // Own domain (Hostinger): its server has no Meta token and sits behind the host's bot check, so go straight to the hosted endpoint.
+    if (!/(\.lovable\.app|localhost|127\.0\.0\.1)$/.test(window.location.hostname)) { await postHosted(); return; }
+    const r = await sendBrowserMetaEvent({ data: payload }).catch(() => ({ ok: false as const, error: "not_configured" as const }));
+    if (!r.ok && "error" in r && r.error === "not_configured") await postHosted();
   } catch { /* Analytics must never break the page. */ }
 }
