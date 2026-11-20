@@ -12,7 +12,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export async function deliverOrder(data: OrderInput, client: { ip?: string | undefined; ua?: string | undefined }): Promise<DeliveryResult> {
   const lovableKey = process.env["LOVABLE_API_KEY"];
   const telegramKey = process.env["TELEGRAM_API_KEY"];
-  const chatId = process.env["TELEGRAM_CHAT_ID"];
+  const chatId = process.env["TELEGRAM_GROUP_CHAT_ID"] ?? process.env["TELEGRAM_CHAT_ID"];
   if (!lovableKey || !telegramKey || !chatId) {
     console.error("Telegram is not configured");
     return { ok: false, error: "not_configured" };
