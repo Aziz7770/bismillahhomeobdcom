@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { hasBrowserOrder, markBrowserOrder, useBrowserOrder } from "@/hooks/use-browser-order";
 import { firePixel, metaContext, trackMetaEvent } from "@/lib/meta-track";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
@@ -37,21 +38,26 @@ const input = "h-10 w-full rounded-md border border-input bg-secondary/40 px-3 t
 
 function CheckoutPage() {
   const send = useServerFn(submitOrder);
+  const { locked, ready } = useBrowserOrder();
+  const submitting = useRef(false);
   const [form, setForm] = useState({ name: "", phone: "", district: "", upazila: "", address: "", note: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [err, setErr] = useState("");
   const [upazilaChoice, setUpazilaChoice] = useState("");
   useEffect(() => {
+    if (!ready || locked) return;
     const t = setTimeout(() => { void trackMetaEvent("InitiateCheckout"); }, 800);
     return () => clearTimeout(t);
-  }, []);
+  }, [ready, locked]);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => { setErr(""); setForm({ ...form, [k]: e.target.value }); };
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!ready || locked || hasBrowserOrder() || submitting.current) return;
     setErr("");
     const validated = orderSchema.safeParse({ ...form, upazila: upazilaChoice === OTHER ? form.upazila : upazilaChoice });
     if (!validated.success) return setErr(validated.error.issues.map((issue) => issue.message).join(" "));
+    submitting.current = true;
     setStatus("sending");
     // Facebook's in-app browser can lack crypto.randomUUID or block cookies; tracking data is optional and never stops an order.
     const eventId = makeEventId();
@@ -74,15 +80,17 @@ function CheckoutPage() {
     const attempts = ownDomain ? [postHosted, postHosted, viaServer] : [viaServer, postHosted, postHosted];
     for (const attempt of attempts) { if (ok) break; ok = await attempt(); }
     if (ok) {
+      markBrowserOrder();
       setStatus("done");
       // Same eventID as the server event so Meta counts the order once. firePixel never throws.
       firePixel("Purchase", eventId, "testEventCode" in ctx ? ctx.testEventCode : undefined);
     } else {
+      submitting.current = false;
       setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন অথবা ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।");
     }
   }
 
-  if (status === "done") {
+  if (status === "done" || locked) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-5">
         <div className="max-w-md rounded-xl border border-border bg-card p-8 text-center">
@@ -145,7 +153,7 @@ function CheckoutPage() {
               </div>
             </section>
             {err && <p role="alert" className="text-sm font-medium text-destructive">{err}</p>}
-            <Button className="h-11 w-full" disabled={status === "sending"} type="submit">
+            <Button className="h-11 w-full" disabled={!ready || status === "sending"} type="submit">
               {status === "sending" ? "পাঠানো হচ্ছে..." : "অর্ডার কনফার্ম করুন"}
             </Button>
           </div>

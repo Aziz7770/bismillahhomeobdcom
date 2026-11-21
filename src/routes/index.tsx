@@ -14,6 +14,8 @@ import {
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { trackMetaEvent } from "@/lib/meta-track";
+import { useBrowserOrder } from "@/hooks/use-browser-order";
+import { Button } from "@/components/ui/button";
 
 const productPhoto = { url: "/images/product.png" };
 const shopLogo = { url: "/images/logo.png" };
@@ -106,13 +108,15 @@ function FacebookIcon({ className = "" }: { className?: string }) {
 }
 
 function OrderButton({ className = "" }: { className?: string }) {
+  const { locked, ready } = useBrowserOrder();
+  const classes = `flex h-11 w-full items-center justify-center gap-2 rounded-md bg-cta text-sm font-semibold text-cta-foreground shadow-md transition-opacity hover:opacity-90 ${className}`;
+  if (locked || !ready) {
+    return <Button aria-label={locked ? "অর্ডার সম্পন্ন হয়েছে" : "এখনই অর্ডার করুন"} className={classes} disabled />;
+  }
   return (
-    <Link
-      className={`flex h-11 w-full items-center justify-center gap-2 rounded-md bg-cta text-sm font-semibold text-cta-foreground shadow-md transition-opacity hover:opacity-90 ${className}`}
-      to="/checkout"
-    >
-      <CreditCard aria-hidden="true" className="size-4" /> এখনই অর্ডার করুন
-    </Link>
+    <Button asChild className={classes}>
+      <Link to="/checkout"><CreditCard aria-hidden="true" className="size-4" /> এখনই অর্ডার করুন</Link>
+    </Button>
   );
 }
 

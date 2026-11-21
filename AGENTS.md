@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Keep the single-browser completed-order marker in use-browser-order; persist only a boolean after successful delivery and guard both CTAs and checkout, because this browser-scoped convenience limit must not store customer details or be represented as server-side fraud protection.
+
 - Keep the single-product offer page and its product information on the `/` route; the initial view is the customer-facing product page.
 - Keep product imagery and logo as real files in public/images so they load on any host (self-hosted copies cannot serve Lovable CDN paths).
 - Render hosted product videos through ProductVideo with an error/retry state so missing media never leaves an unexplained blank player.
