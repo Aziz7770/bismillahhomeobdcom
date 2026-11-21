@@ -13,6 +13,7 @@ export const orderSchema = z.object({
   eventId: z.string().trim().min(1).max(64).optional().catch(undefined),
   fbp: z.string().trim().max(1000).optional().catch(undefined),
   fbc: z.string().trim().max(1000).optional().catch(undefined),
+  externalId: z.string().trim().min(1).max(100).optional().catch(undefined),
   sourceUrl: z.string().trim().max(500).optional().catch(undefined),
   testEventCode: z.string().regex(/^TEST\d{1,20}$/).optional().catch(undefined),
 });

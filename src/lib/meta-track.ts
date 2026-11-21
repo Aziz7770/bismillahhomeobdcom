@@ -5,13 +5,45 @@ const FALLBACK_URL = "https://bismillahhomeobdcom.lovable.app/api/public/meta-ev
 
 type Fbq = (...a: unknown[]) => void;
 
+const TWO_YEARS = 60 * 60 * 24 * 730;
+const randomDigits = () => String(Math.floor(Math.random() * 1e10)).padStart(10, "0");
+
+/** Meta's documented _fbc format, built from the ad click ID in the landing URL. */
+export function buildFbc(fbclid: string, now = Date.now()) { return `fb.1.${now}.${fbclid}`; }
+/** Meta's documented _fbp format; the pixel reuses an existing valid _fbp cookie. */
+export function buildFbp(now = Date.now(), rand = randomDigits()) { return `fb.1.${now}.${rand}`; }
+
+function readCookie(n: string) {
+  try { return document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1]; } catch { return undefined; }
+}
+function writeCookie(n: string, v: string) {
+  try { document.cookie = `${n}=${v}; Max-Age=${TWO_YEARS}; Path=/; SameSite=Lax`; } catch { /* cookies blocked */ }
+}
+
+/**
+ * Fills the click ID / browser ID ourselves when the pixel has not set them yet (slow load, blocked
+ * pixel, in-app browser), so server events still carry them. Also keeps a random, anonymous browser
+ * ID as external_id. No customer details are stored.
+ */
+function ensureMetaIds() {
+  let fbc = readCookie("_fbc");
+  const fbclid = new URLSearchParams(window.location.search).get("fbclid")?.trim();
+  if (fbclid && (!fbc || !fbc.endsWith(`.${fbclid}`))) { fbc = buildFbc(fbclid); writeCookie("_fbc", fbc); }
+  let fbp = readCookie("_fbp");
+  if (!fbp) { fbp = buildFbp(); writeCookie("_fbp", fbp); }
+  let externalId: string | undefined;
+  try {
+    externalId = window.localStorage.getItem("bh_eid") ?? undefined;
+    if (!externalId) { externalId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`; window.localStorage.setItem("bh_eid", externalId); }
+  } catch { externalId = readCookie("bh_eid"); if (!externalId) { externalId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`; writeCookie("bh_eid", externalId); } }
+  return { fbp, fbc, externalId };
+}
+
 export function metaContext() {
-  const cookie = (n: string) => document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1];
   const testCode = new URLSearchParams(window.location.search).get("meta_test_code");
   return {
     testEventCode: testCode && /^TEST\d{1,20}$/.test(testCode) ? testCode : undefined,
-    fbp: cookie("_fbp"),
-    fbc: cookie("_fbc"),
+    ...ensureMetaIds(),
     sourceUrl: `${window.location.origin}${window.location.pathname}`,
   };
 }

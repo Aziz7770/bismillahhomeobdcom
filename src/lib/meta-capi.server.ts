@@ -7,6 +7,7 @@ export type MetaServerEvent = {
   sourceUrl?: string | undefined;
   fbp?: string | undefined;
   fbc?: string | undefined;
+  externalId?: string | undefined;
   phone?: string | undefined;
   value: number;
   testEventCode?: string | undefined;
@@ -35,6 +36,7 @@ export async function sendMetaEvent(e: MetaServerEvent, client: { ip?: string | 
         ...(client.ua ? { client_user_agent: client.ua } : {}),
         ...(e.fbp ? { fbp: e.fbp } : {}),
         ...(e.fbc ? { fbc: e.fbc } : {}),
+        ...(e.externalId ? { external_id: [await sha256(e.externalId)] } : {}),
       },
       custom_data: { currency: "BDT", value: e.value, content_type: "product", content_ids: ["combo-pack"], num_items: 1 },
     };
