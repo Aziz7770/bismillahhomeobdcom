@@ -18,4 +18,11 @@ it("does not report Purchase after a rejected Telegram delivery", async () => {
   const data = orderSchema.parse({ name: "Test", phone: "12345678901", district: "ঢাকা", upazila: "সাভার", orderId: "order-12345678" });
   expect(await deliverOrder(data, {})).toEqual({ ok: false, error: "send_failed" });
   expect(sendMetaEvent).not.toHaveBeenCalled();
+});it("sends straight to Telegram with a self-hosted bot token and no Lovable key", async () => {
+  vi.stubEnv("LOVABLE_API_KEY", ""); vi.stubEnv("TELEGRAM_API_KEY", ""); vi.stubEnv("TELEGRAM_BOT_TOKEN", "123:abc"); vi.stubEnv("TELEGRAM_GROUP_CHAT_ID", "test-chat");
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) });
+  vi.stubGlobal("fetch", fetchMock);
+  const data = orderSchema.parse({ name: "Test", phone: "12345678901", district: "ঢাকা", upazila: "সাভার", orderId: "order-12345678" });
+  expect((await deliverOrder(data, {})).ok).toBe(true);
+  expect(fetchMock.mock.calls[0]?.[0]).toBe("https://api.telegram.org/bot123:abc/sendMessage");
 });

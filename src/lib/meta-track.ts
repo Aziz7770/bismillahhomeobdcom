@@ -2,7 +2,7 @@ import { sendBrowserMetaEvent } from "./meta-event.functions";
 import { ORDER_VALUE_BDT } from "./meta-event-schema";
 import { isMetaHost } from "./meta-policy";
 
-const FALLBACK_URL = "https://bismillahhomeobdcom.lovable.app/api/public/meta-event";
+const FALLBACK_URL = "/api/public/meta-event";
 
 type Fbq = (...a: unknown[]) => void;
 

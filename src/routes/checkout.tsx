@@ -31,7 +31,7 @@ export const Route = createFileRoute("/checkout")({
 
 const OTHER = "অন্যান্য";
 
-const ORDER_FALLBACK_URL = "https://bismillahhomeobdcom.lovable.app/api/public/order";
+const ORDER_FALLBACK_URL = "/api/public/order";
 
 const input = "h-10 w-full rounded-md border border-input bg-secondary/40 px-3 text-sm text-foreground outline-none focus:border-primary disabled:opacity-60";
 

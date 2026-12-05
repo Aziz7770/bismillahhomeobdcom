@@ -37,7 +37,7 @@ it("forwards the order to the hosted endpoint when this copy has no order creden
   fireEvent.change(screen.getByLabelText("থানা / উপজেলা *"), { target: { value: "সাভার" } });
   fireEvent.click(screen.getByRole("button", { name: "অর্ডার কনফার্ম করুন" }));
   await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
-  expect(fetchMock.mock.calls[0]?.[0]).toBe("https://bismillahhomeobdcom.lovable.app/api/public/order");
+  expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/public/order");
   vi.unstubAllGlobals();
 });
 it("prevents a second order even when checkout is reopened directly", async () => {
@@ -107,7 +107,7 @@ it("still delivers the order in browsers without crypto.randomUUID when the firs
   fireEvent.change(screen.getByLabelText("থানা / উপজেলা *"), { target: { value: "সাভার" } });
   fireEvent.click(screen.getByRole("button", { name: "অর্ডার কনফার্ম করুন" }));
   await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
-  expect(fetchMock.mock.calls[0]?.[0]).toBe("https://bismillahhomeobdcom.lovable.app/api/public/order");
+  expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/public/order");
   Object.defineProperty(crypto, "randomUUID", { value: orig, configurable: true });
   vi.unstubAllGlobals();
 });
@@ -124,7 +124,7 @@ it("on the owner's own domain sends the order straight to the hosted endpoint", 
   fireEvent.change(screen.getByLabelText("থানা / উপজেলা *"), { target: { value: "সাভার" } });
   fireEvent.click(screen.getByRole("button", { name: "অর্ডার কনফার্ম করুন" }));
   await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
-  expect(fetchMock.mock.calls[0]?.[0]).toBe("https://bismillahhomeobdcom.lovable.app/api/public/order");
+  expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/public/order");
   expect(send).not.toHaveBeenCalled();
   Object.defineProperty(window, "location", { value: loc, configurable: true });
   vi.unstubAllGlobals();
