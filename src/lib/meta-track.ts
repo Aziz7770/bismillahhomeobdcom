@@ -5,6 +5,7 @@ import { isMetaHost } from "./meta-policy";
 const FALLBACK_URL = "/api/public/meta-event";
 
 type Fbq = (...a: unknown[]) => void;
+const reportedPixelEvents = new Set<string>();
 
 const TWO_YEARS = 60 * 60 * 24 * 730;
 const randomDigits = () => String(Math.floor(Math.random() * 1e10)).padStart(10, "0");
@@ -55,7 +56,13 @@ export function metaContext(): { testEventCode?: string | undefined; fbp?: strin
 export function firePixel(eventName: string, eventId: string, testEventCode?: string) {
   try {
     if (!isMetaHost(window.location.hostname)) return false;
-    if (!testEventCode) (window as unknown as { fbq?: Fbq }).fbq?.("track", eventName, eventName === "PageView" ? {} : { currency: "BDT", value: ORDER_VALUE_BDT, content_type: "product", content_ids: ["combo-pack"], num_items: 1 }, { eventID: eventId });
+    if (testEventCode) return true;
+    const key = `${eventName}:${eventId}`;
+    if (reportedPixelEvents.has(key)) return true;
+    const fbq = (window as unknown as { fbq?: Fbq }).fbq;
+    if (!fbq) return false;
+    fbq("track", eventName, eventName === "PageView" ? {} : { currency: "BDT", value: ORDER_VALUE_BDT, content_type: "product", content_ids: ["combo-pack"], num_items: 1 }, { eventID: eventId });
+    reportedPixelEvents.add(key);
     return true;
   } catch { return false; }
 }

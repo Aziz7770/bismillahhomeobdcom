@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { buildFbc, metaContext, trackMetaEvent } from "./meta-track";
+import { buildFbc, firePixel, metaContext, trackMetaEvent } from "./meta-track";
 
 const originalLocation = window.location;
 beforeEach(() => { Object.defineProperty(window, "location", { value: new URL("https://bismillahhomeobd.com/"), configurable: true }); });
@@ -42,6 +42,31 @@ it.each(["ViewContent", "InitiateCheckout"] as const)("shares one UUID between %
 
 it("does not capture identifiers or send events from preview", async () => {
   Object.defineProperty(window, "location", { value: new URL("https://bismillahhomeobdcom.lovable.app/"), configurable: true });
+  const fbq = vi.fn(); Object.assign(window, { fbq });
+  const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+  expect(metaContext()).toEqual({});
+  await trackMetaEvent("ViewContent");
+  expect(fbq).not.toHaveBeenCalled(); expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("reports Purchase only once for the same confirmed order ID", () => {
+  const fbq = vi.fn(); Object.assign(window, { fbq });
+  firePixel("Purchase", "confirmed-order-repeat-1234");
+  firePixel("Purchase", "confirmed-order-repeat-1234");
+  expect(fbq).toHaveBeenCalledOnce();
+  expect(fbq.mock.calls[0]?.[3]).toEqual({ eventID: "confirmed-order-repeat-1234" });
+});
+
+it("does not collapse different events or orders into one event", () => {
+  const fbq = vi.fn(); Object.assign(window, { fbq });
+  firePixel("Purchase", "confirmed-order-distinct-1234");
+  firePixel("Purchase", "confirmed-order-distinct-5678");
+  firePixel("InitiateCheckout", "confirmed-order-distinct-1234");
+  expect(fbq).toHaveBeenCalledTimes(3);
+});
+
+it("does not initialize identifiers or send paired events on www", async () => {
+  Object.defineProperty(window, "location", { value: new URL("https://www.bismillahhomeobd.com/"), configurable: true });
   const fbq = vi.fn(); Object.assign(window, { fbq });
   const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
   expect(metaContext()).toEqual({});

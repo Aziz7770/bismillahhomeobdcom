@@ -1,4 +1,4 @@
-export const META_HOSTS = ["bismillahhomeobd.com", "www.bismillahhomeobd.com"];
+export const META_HOSTS = ["bismillahhomeobd.com"];
 export const META_PIXEL_ID = "2295398234343731";
 
 export function isMetaHost(hostname: string): boolean {

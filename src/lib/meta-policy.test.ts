@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 import { canonicalUrl, isMetaHost, isMetaSource, META_BOOTSTRAP } from "./meta-policy";
 
 describe("merchant tracking boundary", () => {
-  it("allows only the two exact merchant hostnames", () => {
+  it("allows only the exact requested merchant hostname", () => {
     expect(isMetaHost("bismillahhomeobd.com")).toBe(true);
-    expect(isMetaHost("www.bismillahhomeobd.com")).toBe(true);
+    expect(isMetaHost("www.bismillahhomeobd.com")).toBe(false);
     for (const host of ["localhost", "bismillahhomeobdcom.lovable.app", "bismillahhomeobd.com.evil.test"]) expect(isMetaHost(host)).toBe(false);
   });
   it("requires a merchant HTTPS source URL for server sending", () => {
     expect(isMetaSource("https://bismillahhomeobd.com/checkout")).toBe(true);
-    expect(isMetaSource("https://www.bismillahhomeobd.com/")).toBe(true);
+    expect(isMetaSource("https://www.bismillahhomeobd.com/")).toBe(false);
     expect(isMetaSource("https://bismillahhomeobdcom.lovable.app/checkout")).toBe(false);
     expect(isMetaSource(undefined)).toBe(false);
     expect(isMetaSource("http://bismillahhomeobd.com/")).toBe(false);

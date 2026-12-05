@@ -30,4 +30,6 @@
 - [x] Replace the video section with the owner's two Facebook videos; desktop playback and mobile rendering verified.
 - [ ] Hide the Lovable badge when approved; the previous settings change was declined.
 - [x] Confirm the requested email sender infrastructure is ready without adding an email-sending feature.
+- [x] Recheck the active email domain and existing sender scaffolding after the latest request; no automatic send requested.
+- [x] Approved tracking safeguards: restrict both channels to the exact root hostname and suppress repeated Pixel calls for the same event name and ID; retain existing UUID pairing, order-ID Purchase and leaf canonicals.
 - [x] Add the owner's third Facebook video to the review section and a "আরও ভিডিও দেখুন" block with the two requested reels; 5 embeds verified on desktop/mobile.
