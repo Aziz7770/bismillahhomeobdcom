@@ -27,3 +27,6 @@
 - [x] Added self-referencing merchant-domain canonical links to both content pages; real labeled preview test order succeeded, reload retained completion, and preview sent no Meta requests.
 - [ ] PageView CAPI expansion withheld: product context reveals sensitive health information to Meta; PageView remains browser-only with UUIDs.
 - [ ] Deploy these changes to the merchant site: requires publishing the hosted relay and the owner's Hostinger upload; live Meta receipt/deduplication not verified for this revision.
+- [x] Replace the video section with the owner's two Facebook videos; desktop playback and mobile rendering verified.
+- [ ] Hide the Lovable badge when approved; the previous settings change was declined.
+- [x] Confirm the requested email sender infrastructure is ready without adding an email-sending feature.

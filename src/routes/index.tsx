@@ -17,6 +17,7 @@ import { trackMetaEvent } from "@/lib/meta-track";
 import { useBrowserOrder } from "@/hooks/use-browser-order";
 import { Button } from "@/components/ui/button";
 import { canonicalUrl } from "@/lib/meta-policy";
+import { FacebookVideo } from "@/components/facebook-video";
 
 const productPhoto = { url: "/images/product.png" };
 const shopLogo = { url: "/images/logo.png" };
@@ -78,11 +79,10 @@ const infoBlocks = [
   },
 ];
 
-// Original YouTube videos; independent of merchant hosting uploads.
+// Stable video permalinks resolved from the owner's Facebook share URLs.
 const reviewVideos: string[] = [
-  "7lM9EYw5M4o",
-  "ZwCaDCjix10",
-  "wbli9UMzlAw",
+  "https://www.facebook.com/61570765826056/videos/1630914302061695/",
+  "https://www.facebook.com/61570765826056/videos/1818280036177231/",
 ];
 
 const faqs = [
@@ -221,8 +221,8 @@ function ProductPage() {
         <section className="mt-10">
           <h2 className="text-xl font-bold text-foreground">গ্রাহকের বাস্তব অভিজ্ঞতা এবং বিস্তারিত</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {reviewVideos.map((id, i) => (
-              <iframe key={id} className="aspect-video w-full rounded-xl border border-border bg-card" src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`} title={`ভিডিও ${i + 1}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+            {reviewVideos.map((url, i) => (
+              <FacebookVideo key={url} url={url} number={i + 1} />
             ))}
           </div>
         </section>

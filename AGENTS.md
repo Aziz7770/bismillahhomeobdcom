@@ -36,6 +36,7 @@ use the editor.
 - Keep the single-product offer page and its product information on the `/` route; the initial view is the customer-facing product page.
 - Keep product imagery and logo as real files in public/images so they load on any host (self-hosted copies cannot serve Lovable CDN paths).
 - Render hosted product videos through ProductVideo with an error/retry state so missing media never leaves an unexplained blank player.
+- Render Facebook videos through FacebookVideo using resolved video permalinks and an external watch link, because share URLs redirect and cross-origin player restrictions cannot be detected reliably.
 - Share checkout validation in a client-safe schema used by both the form and server function so accepted inputs cannot diverge.
 - Order delivery success must not depend on browser or server analytics; use an explicitly validated query test code for Meta test events without marking ordinary orders as tests.
 
