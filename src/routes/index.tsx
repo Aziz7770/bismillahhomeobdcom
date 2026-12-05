@@ -292,14 +292,22 @@ function ProductPage() {
             </ul>
           </div>
         </div>
-        <p className="border-t border-border py-4 text-center text-xs text-muted-foreground">
+        <p className="border-t border-border pb-20 pt-4 text-center md:pb-4 text-xs text-muted-foreground">
           © ২০২৬ বিসমিল্লাহ হোমিও চেম্বার। সর্বস্বত্ব সংরক্ষিত।
         </p>
       </footer>
 
-      <a
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-card px-4 py-2 shadow-lg md:hidden">
+<div className="leading-tight">
+<div className="text-lg font-bold text-primary">৳১৪৫০</div>
+<div className="text-[10px] text-muted-foreground">ক্যাশ অন ডেলিভারি</div>
+</div>
+<OrderButton className="flex-1" />
+</div>
+
+<a
         aria-label="WhatsApp-এ যোগাযোগ"
-        className="fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg ring-4 ring-whatsapp/20 transition-transform hover:scale-105"
+        className="fixed bottom-20 right-4 z-50 md:bottom-5 md:right-5 flex size-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg ring-4 ring-whatsapp/20 transition-transform hover:scale-105"
         href={orderLink}
         rel="noreferrer"
         target="_blank"
