@@ -83,6 +83,12 @@ const infoBlocks = [
 const reviewVideos: string[] = [
   "https://www.facebook.com/61570765826056/videos/1630914302061695/",
   "https://www.facebook.com/61570765826056/videos/1818280036177231/",
+  "https://www.facebook.com/reel/29862600103378123",
+];
+
+const moreVideos: string[] = [
+  "https://www.facebook.com/reel/942618655238907",
+  "https://www.facebook.com/reel/2159357308281149",
 ];
 
 const faqs = [
@@ -223,6 +229,20 @@ function ProductPage() {
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {reviewVideos.map((url, i) => (
               <FacebookVideo key={url} url={url} number={i + 1} />
+            ))}
+          </div>
+
+          <h3 className="mt-8 text-lg font-bold text-foreground">আরও ভিডিও দেখুন</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            নিচের ভিডিওগুলোও দেখে নিতে পারেন।
+          </p>
+          <div className="mt-3 grid gap-4 md:grid-cols-2">
+            {moreVideos.map((url, i) => (
+              <FacebookVideo
+                key={url}
+                url={url}
+                number={reviewVideos.length + i + 1}
+              />
             ))}
           </div>
         </section>

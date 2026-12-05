@@ -30,3 +30,4 @@
 - [x] Replace the video section with the owner's two Facebook videos; desktop playback and mobile rendering verified.
 - [ ] Hide the Lovable badge when approved; the previous settings change was declined.
 - [x] Confirm the requested email sender infrastructure is ready without adding an email-sending feature.
+- [x] Add the owner's third Facebook video to the review section and a "আরও ভিডিও দেখুন" block with the two requested reels; 5 embeds verified on desktop/mobile.
