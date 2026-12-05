@@ -5,7 +5,7 @@ import { hasBrowserOrder, markBrowserOrder, useBrowserOrder } from "@/hooks/use-
 import { firePixel, metaContext, trackMetaEvent } from "@/lib/meta-track";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
-const productPhoto = { url: "/images/product.png" };
+const productPhoto = { url: "/images/product.webp" };
 import { submitOrder } from "@/lib/order.functions";
 import { orderSchema } from "@/lib/order-schema";
 import { Button } from "@/components/ui/button";

@@ -2,6 +2,13 @@
 import { isMetaSource } from "./meta-policy";
 const META_DATASET_ID = "2295398234343731";
 
+// A slow Meta response must not hold the order open; the same event_id is safe to resend.
+const CAPI_TIMEOUT_MS = 8000;
+const CAPI_ATTEMPTS = 2;
+const RETRY_DELAY_MS = 400;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export type MetaServerEvent = {
   eventName: "ViewContent" | "InitiateCheckout" | "Purchase";
   eventId: string;
@@ -43,14 +50,37 @@ export async function sendMetaEvent(e: MetaServerEvent, client: { ip?: string | 
       },
       custom_data: { currency: "BDT", value: e.value, content_type: "product", content_ids: ["combo-pack"], num_items: 1 },
     };
-    const res = await fetch(`https://graph.facebook.com/v21.0/${META_DATASET_ID}/events?access_token=${encodeURIComponent(token)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: [event], partner_agent: "lovable", ...(e.testEventCode ? { test_event_code: e.testEventCode } : {}) }),
-    });
-    if (!res.ok) { console.error(`Meta CAPI ${e.eventName} failed [${res.status}]`, (await res.text()).slice(0, 300)); return false; }
-    const result = (await res.json()) as { events_received?: number };
-    return result.events_received === 1;
+    const body = JSON.stringify({ data: [event], partner_agent: "lovable", ...(e.testEventCode ? { test_event_code: e.testEventCode } : {}) });
+    const url = `https://graph.facebook.com/v21.0/${META_DATASET_ID}/events?access_token=${encodeURIComponent(token)}`;
+
+    for (let attempt = 1; attempt <= CAPI_ATTEMPTS; attempt++) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body,
+          signal: AbortSignal.timeout(CAPI_TIMEOUT_MS),
+        });
+        if (res.ok) {
+          const result = (await res.json()) as { events_received?: number };
+          return result.events_received === 1;
+        }
+        console.error(`Meta CAPI ${e.eventName} failed [${res.status}]`, (await res.text()).slice(0, 300));
+        if (attempt < CAPI_ATTEMPTS && (res.status === 429 || res.status >= 500)) {
+          await sleep(RETRY_DELAY_MS * attempt);
+          continue;
+        }
+        return false;
+      } catch {
+        console.error(`Meta CAPI delivery failed on attempt ${attempt}`);
+        if (attempt < CAPI_ATTEMPTS) {
+          await sleep(RETRY_DELAY_MS * attempt);
+          continue;
+        }
+        return false;
+      }
+    }
+    return false;
   } catch {
     console.error("Meta CAPI delivery failed");
     return false;

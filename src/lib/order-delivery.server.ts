@@ -2,6 +2,7 @@ import type { OrderInput } from "./order-schema";
 
 import { sendMetaEvent } from "./meta-capi.server";
 import { ORDER_VALUE_BDT } from "./meta-event-schema";
+import { oncePerOrder } from "./order-idempotency.server";
 
 export type DeliveryResult =
   | { ok: true; trackingAccepted: boolean; orderId: string }
@@ -9,37 +10,93 @@ export type DeliveryResult =
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export async function deliverOrder(data: OrderInput, client: { ip?: string | undefined; ua?: string | undefined }): Promise<DeliveryResult> {
-  const lovableKey = process.env["LOVABLE_API_KEY"];
-  const telegramKey = process.env["TELEGRAM_API_KEY"];
-  // Self-hosted (e.g. Hostinger): a raw bot token sends straight to Telegram with no Lovable dependency.
-  const botToken = process.env["TELEGRAM_BOT_TOKEN"];
-  const chatId = process.env["TELEGRAM_GROUP_CHAT_ID"] ?? process.env["TELEGRAM_CHAT_ID"];
-  if (!chatId || (!botToken && (!lovableKey || !telegramKey))) {
-    console.error("Telegram is not configured");
-    return { ok: false, error: "not_configured" };
+// A hung Telegram request must not hold the checkout open forever, and a lost response
+// must not be replayed as a second order — the order-ID guard above makes a retry safe.
+const TELEGRAM_TIMEOUT_MS = 8000;
+const TELEGRAM_ATTEMPTS = 2;
+const RETRY_DELAY_MS = 400;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function sendToTelegram(
+  text: string,
+  botToken: string | undefined,
+  chatId: string,
+  lovableKey: string | undefined,
+  telegramKey: string,
+): Promise<boolean> {
+  const url = botToken
+    ? `https://api.telegram.org/bot${botToken}/sendMessage`
+    : "https://connector-gateway.lovable.dev/telegram/sendMessage";
+  const headers = botToken
+    ? { "Content-Type": "application/json" }
+    : { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": telegramKey, "Content-Type": "application/json" };
+
+  for (let attempt = 1; attempt <= TELEGRAM_ATTEMPTS; attempt++) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }),
+        signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS),
+      });
+      if (!res.ok) {
+        console.error(`Telegram send failed [${res.status}]`);
+        // Only a transient refusal is worth a second try; a rejected request never succeeds.
+        if (attempt < TELEGRAM_ATTEMPTS && (res.status === 429 || res.status >= 500)) {
+          await sleep(RETRY_DELAY_MS * attempt);
+          continue;
+        }
+        return false;
+      }
+      const telegram = (await res.json()) as { ok?: boolean };
+      if (telegram.ok !== true) {
+        console.error("Telegram rejected the message");
+        return false;
+      }
+      return true;
+    } catch {
+      console.error(`Telegram send failed on attempt ${attempt}`);
+      if (attempt < TELEGRAM_ATTEMPTS) {
+        await sleep(RETRY_DELAY_MS * attempt);
+        continue;
+      }
+      return false;
+    }
   }
-  const text = [
-    data.testEventCode ? "<b>🧪 পরীক্ষামূলক অর্ডার — ডেলিভারি করবেন না</b>" : "<b>🛒 নতুন অর্ডার</b>",
-    "পণ্য: হোমিও কম্বো প্যাক × ১ — ৳১৪৫০",
-    `নাম: ${esc(data.name)}`,
-    `মোবাইল: ${esc(data.phone)}`,
-    `জেলা: ${esc(data.district)}`,
-    `থানা/উপজেলা: ${esc(data.upazila)}`,
-    `ঠিকানা: ${esc(data.address || "—")}`,
-    data.note ? `নোট: ${esc(data.note)}` : "",
-    "পেমেন্ট: ক্যাশ অন ডেলিভারি",
-  ].filter(Boolean).join("\n");
-  const res = await fetch(botToken ? `https://api.telegram.org/bot${botToken}/sendMessage` : "https://connector-gateway.lovable.dev/telegram/sendMessage", {
-    method: "POST",
-    headers: botToken ? { "Content-Type": "application/json" } : { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": telegramKey!, "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }),
-  });
-  if (!res.ok) { console.error(`Telegram send failed [${res.status}]`); return { ok: false, error: "send_failed" }; }
-  const telegram = (await res.json()) as { ok?: boolean };
-  if (telegram.ok !== true) return { ok: false, error: "send_failed" };
+  return false;
+}
+
+export async function deliverOrder(data: OrderInput, client: { ip?: string | undefined; ua?: string | undefined }): Promise<DeliveryResult> {
   const orderId = data.orderId ?? data.eventId ?? crypto.randomUUID();
-  // Purchase goes out only here, after Telegram confirms delivery, so a failed order is never counted.
-  const trackingAccepted = await sendMetaEvent({ eventName: "Purchase", eventId: orderId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, externalId: data.externalId, phone: data.phone, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode }, client);
-  return { ok: true, trackingAccepted, orderId };
+  return oncePerOrder(orderId, async () => {
+    const lovableKey = process.env["LOVABLE_API_KEY"];
+    const telegramKey = process.env["TELEGRAM_API_KEY"];
+    // Self-hosted (e.g. Hostinger): a raw bot token sends straight to Telegram with no Lovable dependency.
+    const botToken = process.env["TELEGRAM_BOT_TOKEN"];
+    const chatId = process.env["TELEGRAM_GROUP_CHAT_ID"] ?? process.env["TELEGRAM_CHAT_ID"];
+    if (!chatId || (!botToken && (!lovableKey || !telegramKey))) {
+      console.error("Telegram is not configured");
+      return { ok: false, error: "not_configured" };
+    }
+    const text = [
+      data.testEventCode ? "<b>🧪 পরীক্ষামূলক অর্ডার — ডেলিভারি করবেন না</b>" : "<b>🛒 নতুন অর্ডার</b>",
+      "পণ্য: হোমিও কম্বো প্যাক × ১ — ৳১৪৫০",
+      `নাম: ${esc(data.name)}`,
+      `মোবাইল: ${esc(data.phone)}`,
+      `জেলা: ${esc(data.district)}`,
+      `থানা/উপজেলা: ${esc(data.upazila)}`,
+      `ঠিকানা: ${esc(data.address || "—")}`,
+      data.note ? `নোট: ${esc(data.note)}` : "",
+      "পেমেন্ট: ক্যাশ অন ডেলিভারি",
+    ].filter(Boolean).join("\n");
+
+    if (!(await sendToTelegram(text, botToken, chatId, lovableKey, telegramKey!))) {
+      return { ok: false, error: "send_failed" };
+    }
+
+    // Purchase goes out only here, after Telegram confirms delivery, so a failed order is never counted.
+    const trackingAccepted = await sendMetaEvent({ eventName: "Purchase", eventId: orderId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, externalId: data.externalId, phone: data.phone, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode }, client);
+    return { ok: true, trackingAccepted, orderId };
+  });
 }

@@ -19,8 +19,8 @@ import { Button } from "@/components/ui/button";
 import { canonicalUrl } from "@/lib/meta-policy";
 import { FacebookVideo } from "@/components/facebook-video";
 
-const productPhoto = { url: "/images/product.png" };
-const shopLogo = { url: "/images/logo.png" };
+const productPhoto = { url: "/images/product.webp" };
+const shopLogo = { url: "/images/logo.webp" };
 
 const facebookPageUrl = "https://www.facebook.com/share/1BuaYq83s8/";
 
@@ -322,12 +322,15 @@ function ProductPage() {
 <div className="text-lg font-bold text-primary">৳১৪৫০</div>
 <div className="text-[10px] text-muted-foreground">ক্যাশ অন ডেলিভারি</div>
 </div>
+<a aria-label="WhatsApp-এ যোগাযোগ" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground" href={orderLink} rel="noreferrer" target="_blank">
+  <WhatsAppIcon className="size-6" />
+</a>
 <OrderButton className="flex-1" />
 </div>
 
 <a
         aria-label="WhatsApp-এ যোগাযোগ"
-        className="fixed bottom-20 right-4 z-50 md:bottom-5 md:right-5 flex size-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg ring-4 ring-whatsapp/20 transition-transform hover:scale-105"
+        className="fixed bottom-5 right-5 z-50 hidden size-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg ring-4 ring-whatsapp/20 transition-transform hover:scale-105 md:flex"
         href={orderLink}
         rel="noreferrer"
         target="_blank"
