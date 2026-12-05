@@ -16,6 +16,7 @@ import { useEffect } from "react";
 import { trackMetaEvent } from "@/lib/meta-track";
 import { useBrowserOrder } from "@/hooks/use-browser-order";
 import { Button } from "@/components/ui/button";
+import { canonicalUrl } from "@/lib/meta-policy";
 
 const productPhoto = { url: "/images/product.png" };
 const shopLogo = { url: "/images/logo.png" };
@@ -40,7 +41,9 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "product" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:url", content: canonicalUrl("/") },
     ],
+    links: [{ rel: "canonical", href: canonicalUrl("/") }],
   }),
   component: ProductPage,
 });

@@ -1,7 +1,12 @@
-import { afterEach, expect, it } from "vitest";
-import { buildFbc, metaContext } from "./meta-track";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { buildFbc, metaContext, trackMetaEvent } from "./meta-track";
+
+const originalLocation = window.location;
+beforeEach(() => { Object.defineProperty(window, "location", { value: new URL("https://bismillahhomeobd.com/"), configurable: true }); });
 
 afterEach(() => {
+  Object.defineProperty(window, "location", { value: originalLocation, configurable: true });
+  vi.unstubAllGlobals();
   document.cookie = "_fbc=; Max-Age=0; Path=/";
   document.cookie = "_fbp=; Max-Age=0; Path=/";
   window.history.replaceState(null, "", "/");
@@ -12,7 +17,7 @@ it("builds the click ID in Meta's fb.1.<time>.<fbclid> format", () => {
 });
 
 it("sends the ad click ID even before the pixel has set its cookie", () => {
-  window.history.replaceState(null, "", "/?fbclid=IwAR0xyz");
+  Object.defineProperty(window, "location", { value: new URL("https://bismillahhomeobd.com/?fbclid=IwAR0xyz"), configurable: true });
   const ctx = metaContext();
   expect(ctx.fbc).toMatch(/^fb\.1\.\d+\.IwAR0xyz$/);
   expect(ctx.fbp).toMatch(/^fb\.1\.\d+\.\d{10}$/);
@@ -20,8 +25,26 @@ it("sends the ad click ID even before the pixel has set its cookie", () => {
 });
 
 it("keeps the click ID on later pages without fbclid in the address", () => {
-  window.history.replaceState(null, "", "/?fbclid=IwAR0keep");
+  Object.defineProperty(window, "location", { value: new URL("https://bismillahhomeobd.com/?fbclid=IwAR0keep"), configurable: true });
   metaContext();
-  window.history.replaceState(null, "", "/checkout");
+  Object.defineProperty(window, "location", { value: new URL("https://bismillahhomeobd.com/checkout"), configurable: true });
   expect(metaContext().fbc).toMatch(/\.IwAR0keep$/);
+});
+
+it.each(["ViewContent", "InitiateCheckout"] as const)("shares one UUID between %s Pixel and CAPI", async (eventName) => {
+  const fbq = vi.fn(); Object.assign(window, { fbq });
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true }); vi.stubGlobal("fetch", fetchMock);
+  await trackMetaEvent(eventName);
+  const payload = JSON.parse(fetchMock.mock.calls[0]?.[1].body);
+  expect(payload.event_id).toMatch(/^[0-9a-f-]{36}$/);
+  expect(fbq.mock.calls[0]?.[3]).toEqual({ eventID: payload.event_id });
+});
+
+it("does not capture identifiers or send events from preview", async () => {
+  Object.defineProperty(window, "location", { value: new URL("https://bismillahhomeobdcom.lovable.app/"), configurable: true });
+  const fbq = vi.fn(); Object.assign(window, { fbq });
+  const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+  expect(metaContext()).toEqual({});
+  await trackMetaEvent("ViewContent");
+  expect(fbq).not.toHaveBeenCalled(); expect(fetchMock).not.toHaveBeenCalled();
 });

@@ -23,3 +23,7 @@
 - [x] ViewContent + InitiateCheckout + Purchase via pixel and Conversions API with shared event_id dedup; Meta accepted TEST67012 server events.
 - [x] Facebook domain verification meta tag in site head; published to lovable.app (Hostinger needs ZIP upload).
 - [x] Disable order buttons and direct checkout after one successful order in the same browser; verified delivered test order, reload/new-tab persistence and failed-order retries.
+- [x] Unified existing paired Meta event IDs, kept Purchase tied to a stable order ID across retries, and restricted tracking to the two merchant hosts; 36 regression tests passed.
+- [x] Added self-referencing merchant-domain canonical links to both content pages; real labeled preview test order succeeded, reload retained completion, and preview sent no Meta requests.
+- [ ] PageView CAPI expansion withheld: product context reveals sensitive health information to Meta; PageView remains browser-only with UUIDs.
+- [ ] Deploy these changes to the merchant site: requires publishing the hosted relay and the owner's Hostinger upload; live Meta receipt/deduplication not verified for this revision.

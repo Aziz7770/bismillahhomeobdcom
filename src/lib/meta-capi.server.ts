@@ -1,4 +1,5 @@
 // Only dataset "combo set". Never send to any other dataset.
+import { isMetaSource } from "./meta-policy";
 const META_DATASET_ID = "2295398234343731";
 
 export type MetaServerEvent = {
@@ -21,6 +22,8 @@ async function sha256(v: string) {
 /** Sends one event via Conversions API. Same event_id + event_name as the pixel → Meta counts it once. */
 export async function sendMetaEvent(e: MetaServerEvent, client: { ip?: string | undefined; ua?: string | undefined }): Promise<boolean> {
   try {
+    // The relay runs on Lovable, but the originating customer page must be on the merchant domain.
+    if (!isMetaSource(e.sourceUrl)) return false;
     const token = process.env["META_CAPI_ACCESS_TOKEN"];
     if (!token) return false;
     const event = {
@@ -43,7 +46,7 @@ export async function sendMetaEvent(e: MetaServerEvent, client: { ip?: string | 
     const res = await fetch(`https://graph.facebook.com/v21.0/${META_DATASET_ID}/events?access_token=${encodeURIComponent(token)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: [event], ...(e.testEventCode ? { test_event_code: e.testEventCode } : {}) }),
+      body: JSON.stringify({ data: [event], partner_agent: "lovable", ...(e.testEventCode ? { test_event_code: e.testEventCode } : {}) }),
     });
     if (!res.ok) { console.error(`Meta CAPI ${e.eventName} failed [${res.status}]`, (await res.text()).slice(0, 300)); return false; }
     const result = (await res.json()) as { events_received?: number };

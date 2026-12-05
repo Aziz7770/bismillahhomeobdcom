@@ -10,6 +10,8 @@ import { submitOrder } from "@/lib/order.functions";
 import { orderSchema } from "@/lib/order-schema";
 import { Button } from "@/components/ui/button";
 import { districts, upazilasByDistrict } from "@/lib/bd-locations";
+import { canonicalUrl } from "@/lib/meta-policy";
+import { getOrderId } from "@/lib/order-id";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -20,7 +22,9 @@ export const Route = createFileRoute("/checkout")({
       { property: "og:description", content: "ডেলিভারি তথ্য দিয়ে ক্যাশ অন ডেলিভারিতে অর্ডার কনফার্ম করুন।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { property: "og:url", content: canonicalUrl("/checkout") },
     ],
+    links: [{ rel: "canonical", href: canonicalUrl("/checkout") }],
   }),
   component: CheckoutPage,
 });
@@ -28,11 +32,6 @@ export const Route = createFileRoute("/checkout")({
 const OTHER = "অন্যান্য";
 
 const ORDER_FALLBACK_URL = "https://bismillahhomeobdcom.lovable.app/api/public/order";
-
-function makeEventId() {
-  try { if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID(); } catch { /* older webviews */ }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}-${Math.random().toString(36).slice(2, 12)}`;
-}
 
 const input = "h-10 w-full rounded-md border border-input bg-secondary/40 px-3 text-sm text-foreground outline-none focus:border-primary disabled:opacity-60";
 
@@ -60,19 +59,26 @@ function CheckoutPage() {
     submitting.current = true;
     setStatus("sending");
     // Facebook's in-app browser can lack crypto.randomUUID or block cookies; tracking data is optional and never stops an order.
-    const eventId = makeEventId();
-    let ctx: ReturnType<typeof metaContext> | Record<string, never> = {};
+    const orderId = getOrderId();
+    let ctx: ReturnType<typeof metaContext> = {};
     try { ctx = metaContext(); } catch { /* optional */ }
-    const payload = { ...validated.data, eventId, ...ctx };
+    const payload = { ...validated.data, orderId, eventId: orderId, ...ctx };
     let ok = false;
+    let confirmedOrderId = orderId;
     const postHosted = async () => {
       try {
         const res = await fetch(ORDER_FALLBACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-        return ((await res.json()) as { ok?: boolean }).ok === true;
+        const result = (await res.json()) as { ok?: boolean; orderId?: string };
+        if (result.ok && result.orderId) confirmedOrderId = result.orderId;
+        return result.ok === true;
       } catch { return false; }
     };
     const viaServer = async () => {
-      try { return (await send({ data: payload })).ok === true; } catch { return false; }
+      try {
+        const result = await send({ data: payload });
+        if (result.ok) confirmedOrderId = result.orderId ?? orderId;
+        return result.ok === true;
+      } catch { return false; }
     };
     // On the owner's own domain (Hostinger) the local server has no order credentials and sits behind
     // Hostinger's bot check, so send straight to the Lovable-hosted endpoint first.
@@ -83,7 +89,7 @@ function CheckoutPage() {
       markBrowserOrder();
       setStatus("done");
       // Same eventID as the server event so Meta counts the order once. firePixel never throws.
-      firePixel("Purchase", eventId, "testEventCode" in ctx ? ctx.testEventCode : undefined);
+      firePixel("Purchase", confirmedOrderId, "testEventCode" in ctx ? ctx.testEventCode : undefined);
     } else {
       submitting.current = false;
       setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন অথবা ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।");

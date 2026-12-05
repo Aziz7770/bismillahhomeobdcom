@@ -41,3 +41,5 @@ use the editor.
 
 - Order delivery lives in src/lib/order-delivery.server.ts, shared by the server function and /api/public/order; on non-Lovable domains checkout posts straight to the Lovable-hosted endpoint (server function only as last resort), because self-hosted servers lack credentials and sit behind the host's bot check.
 - Meta CAPI sending lives in src/lib/meta-capi.server.ts; Purchase is sent only by order delivery after Telegram succeeds, while browser-reported events go through a schema that rejects Purchase (self-hosted copies forward them to /api/public/meta-event) so a purchase cannot be faked or counted twice.
+- Share domain guards and the inline Pixel bootstrap through meta-policy; check the originating merchant URL on the hosted CAPI relay, not its execution hostname, so preview traffic is excluded without breaking self-hosted orders.
+- Keep a single anonymous pending order ID across checkout retries and use the confirmed order ID for both Purchase channels; the completed-order boolean prevents refresh replay, while durable server idempotency remains separate from browser convenience guards.

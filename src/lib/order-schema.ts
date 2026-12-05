@@ -11,6 +11,7 @@ export const orderSchema = z.object({
   note: z.string().trim().max(300).optional().default(""),
   // Tracking fields are optional extras: an odd or overlong value (e.g. a long Facebook click ID) is dropped, never blocks the order.
   eventId: z.string().trim().min(1).max(64).optional().catch(undefined),
+  orderId: z.string().trim().regex(/^[a-zA-Z0-9-]{8,64}$/).optional().catch(undefined),
   fbp: z.string().trim().max(1000).optional().catch(undefined),
   fbc: z.string().trim().max(1000).optional().catch(undefined),
   externalId: z.string().trim().min(1).max(100).optional().catch(undefined),

@@ -1,5 +1,6 @@
 import { sendBrowserMetaEvent } from "./meta-event.functions";
 import { ORDER_VALUE_BDT } from "./meta-event-schema";
+import { isMetaHost } from "./meta-policy";
 
 const FALLBACK_URL = "https://bismillahhomeobdcom.lovable.app/api/public/meta-event";
 
@@ -39,10 +40,12 @@ function ensureMetaIds() {
   return { fbp, fbc, externalId };
 }
 
-export function metaContext() {
+export function metaContext(): { testEventCode?: string | undefined; fbp?: string | undefined; fbc?: string | undefined; externalId?: string | undefined; sourceUrl?: string | undefined } {
   const testCode = new URLSearchParams(window.location.search).get("meta_test_code");
+  const testEventCode = testCode && /^TEST\d{1,20}$/.test(testCode) ? testCode : undefined;
+  if (!isMetaHost(window.location.hostname)) return testEventCode ? { testEventCode } : {};
   return {
-    testEventCode: testCode && /^TEST\d{1,20}$/.test(testCode) ? testCode : undefined,
+    testEventCode,
     ...ensureMetaIds(),
     sourceUrl: `${window.location.origin}${window.location.pathname}`,
   };
@@ -51,7 +54,8 @@ export function metaContext() {
 /** Fires the pixel event once (unless testing); returns false if the pixel threw. */
 export function firePixel(eventName: string, eventId: string, testEventCode?: string) {
   try {
-    if (!testEventCode) (window as unknown as { fbq?: Fbq }).fbq?.("track", eventName, { currency: "BDT", value: ORDER_VALUE_BDT, content_type: "product", content_ids: ["combo-pack"], num_items: 1 }, { eventID: eventId });
+    if (!isMetaHost(window.location.hostname)) return false;
+    if (!testEventCode) (window as unknown as { fbq?: Fbq }).fbq?.("track", eventName, eventName === "PageView" ? {} : { currency: "BDT", value: ORDER_VALUE_BDT, content_type: "product", content_ids: ["combo-pack"], num_items: 1 }, { eventID: eventId });
     return true;
   } catch { return false; }
 }
@@ -62,10 +66,11 @@ export function firePixel(eventName: string, eventId: string, testEventCode?: st
  */
 export async function trackMetaEvent(eventName: "ViewContent" | "InitiateCheckout") {
   try {
-    const eventId = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    if (!isMetaHost(window.location.hostname) || typeof crypto.randomUUID !== "function") return;
+    const eventId = crypto.randomUUID();
     const ctx = metaContext();
     firePixel(eventName, eventId, ctx.testEventCode);
-    const payload = { eventName, eventId, ...ctx };
+    const payload = { eventName, event_id: eventId, ...ctx };
     const postHosted = () => fetch(FALLBACK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true });
     // Own domain (Hostinger): its server has no Meta token and sits behind the host's bot check, so go straight to the hosted endpoint.
     if (!/(\.lovable\.app|localhost|127\.0\.0\.1)$/.test(window.location.hostname)) { await postHosted(); return; }

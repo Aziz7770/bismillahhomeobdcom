@@ -4,7 +4,7 @@ import { sendMetaEvent } from "./meta-capi.server";
 import { ORDER_VALUE_BDT } from "./meta-event-schema";
 
 export type DeliveryResult =
-  | { ok: true; trackingAccepted: boolean }
+  | { ok: true; trackingAccepted: boolean; orderId: string }
   | { ok: false; error: "not_configured" | "send_failed" };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -36,9 +36,8 @@ export async function deliverOrder(data: OrderInput, client: { ip?: string | und
   if (!res.ok) { console.error(`Telegram send failed [${res.status}]`); return { ok: false, error: "send_failed" }; }
   const telegram = (await res.json()) as { ok?: boolean };
   if (telegram.ok !== true) return { ok: false, error: "send_failed" };
+  const orderId = data.orderId ?? data.eventId ?? crypto.randomUUID();
   // Purchase goes out only here, after Telegram confirms delivery, so a failed order is never counted.
-  const trackingAccepted = data.eventId
-    ? await sendMetaEvent({ eventName: "Purchase", eventId: data.eventId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, externalId: data.externalId, phone: data.phone, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode }, client)
-    : false;
-  return { ok: true, trackingAccepted };
+  const trackingAccepted = await sendMetaEvent({ eventName: "Purchase", eventId: orderId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, externalId: data.externalId, phone: data.phone, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode }, client);
+  return { ok: true, trackingAccepted, orderId };
 }

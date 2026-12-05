@@ -16,6 +16,7 @@ export const Route = createFileRoute("/api/public/meta-event")({
       OPTIONS: async ({ request }) => new Response(null, { status: 204, headers: cors(request.headers.get("origin")) }),
       POST: async ({ request }) => {
         const headers = { "Content-Type": "application/json", ...cors(request.headers.get("origin")) };
+        if (!ALLOWED_ORIGINS.includes(request.headers.get("origin") ?? "")) return new Response(JSON.stringify({ ok: false }), { status: 403, headers });
         let body: unknown;
         try { body = await request.json(); } catch { return new Response(JSON.stringify({ ok: false }), { status: 400, headers }); }
         const parsed = metaBrowserEventSchema.safeParse(body);

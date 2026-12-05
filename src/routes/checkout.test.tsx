@@ -3,12 +3,13 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { hasBrowserOrder, markBrowserOrder } from "@/hooks/use-browser-order";
 
 const send = vi.hoisted(() => vi.fn());
+const originalLocation = window.location;
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => send, createServerFn: () => ({ validator: () => ({ handler: () => vi.fn().mockResolvedValue({ ok: true }) }) }) }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options, Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
 import { Route } from "./checkout";
 
-beforeEach(() => { window.localStorage.clear(); });
-afterEach(() => { vi.clearAllMocks(); window.localStorage.clear(); });
+beforeEach(() => { window.localStorage.clear(); window.sessionStorage.clear(); });
+afterEach(() => { vi.clearAllMocks(); window.localStorage.clear(); window.sessionStorage.clear(); Object.defineProperty(window, "location", { value: originalLocation, configurable: true }); vi.unstubAllGlobals(); });
 it("keeps a delivered order successful when browser tracking throws", async () => {
   send.mockResolvedValue({ ok: true, trackingAccepted: false });
   Object.assign(window, { fbq: () => { throw new Error("blocked"); } });
@@ -64,14 +65,18 @@ it("allows another attempt when the first order fails", async () => {
   fireEvent.click(screen.getByRole("button", { name: "অর্ডার কনফার্ম করুন" }));
   await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
   expect(hasBrowserOrder()).toBe(true);
+  expect(send.mock.calls.at(-1)?.[0].data.orderId).toBe(send.mock.calls[0]?.[0].data.orderId);
   vi.unstubAllGlobals();
 });
 it("sends the browser Purchase once with the same event ID the server uses", async () => {
+  Object.defineProperty(window, "location", { value: new URL("https://bismillahhomeobd.com/checkout"), configurable: true });
+  const fetchMock = vi.fn().mockResolvedValue({ json: async () => ({ ok: true }) });
+  vi.stubGlobal("fetch", fetchMock);
   send.mockResolvedValue({ ok: true, trackingAccepted: true });
   const fbq = vi.fn();
   Object.assign(window, { fbq });
   const Component = (Route as unknown as { component: () => React.ReactNode }).component;
-  render(<Component />);
+  const view = render(<Component />);
   fireEvent.change(screen.getByLabelText("আপনার নাম *"), { target: { value: "Test" } });
   fireEvent.change(screen.getByLabelText("মোবাইল নম্বর *"), { target: { value: "01312918280" } });
   fireEvent.change(screen.getByLabelText("জেলা *"), { target: { value: "ঢাকা" } });
@@ -80,7 +85,13 @@ it("sends the browser Purchase once with the same event ID the server uses", asy
   await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
   const purchases = fbq.mock.calls.filter((c) => c[1] === "Purchase");
   expect(purchases).toHaveLength(1);
-  expect(purchases[0]?.[3]).toEqual({ eventID: send.mock.calls[0]?.[0].data.eventId });
+  const payload = JSON.parse(fetchMock.mock.calls[0]?.[1].body);
+  expect(payload.orderId).toBe(payload.eventId);
+  expect(purchases[0]?.[3]).toEqual({ eventID: payload.orderId });
+  view.unmount();
+  render(<Component />);
+  await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
+  expect(fbq.mock.calls.filter((c) => c[1] === "Purchase")).toHaveLength(1);
 });
 it("still delivers the order in browsers without crypto.randomUUID when the first send throws", async () => {
   send.mockRejectedValue(new Error("network"));

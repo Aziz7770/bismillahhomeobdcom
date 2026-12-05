@@ -9,3 +9,6 @@ it("accepts ViewContent and InitiateCheckout from the browser", () => {
 it("rejects Purchase from the browser endpoint so a purchase is only sent after a delivered order", () => {
   expect(metaBrowserEventSchema.safeParse({ ...base, eventName: "Purchase" }).success).toBe(false);
 });
+it("preserves the browser's event_id when parsing the hosted request", () => {
+  expect(metaBrowserEventSchema.parse({ eventName: "ViewContent", event_id: "uuid-12345678", sourceUrl: base.sourceUrl }).eventId).toBe("uuid-12345678");
+});
