@@ -12,8 +12,10 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export async function deliverOrder(data: OrderInput, client: { ip?: string | undefined; ua?: string | undefined }): Promise<DeliveryResult> {
   const lovableKey = process.env["LOVABLE_API_KEY"];
   const telegramKey = process.env["TELEGRAM_API_KEY"];
+  // Self-hosted (e.g. Hostinger): a raw bot token sends straight to Telegram with no Lovable dependency.
+  const botToken = process.env["TELEGRAM_BOT_TOKEN"];
   const chatId = process.env["TELEGRAM_GROUP_CHAT_ID"] ?? process.env["TELEGRAM_CHAT_ID"];
-  if (!lovableKey || !telegramKey || !chatId) {
+  if (!chatId || (!botToken && (!lovableKey || !telegramKey))) {
     console.error("Telegram is not configured");
     return { ok: false, error: "not_configured" };
   }
@@ -28,9 +30,9 @@ export async function deliverOrder(data: OrderInput, client: { ip?: string | und
     data.note ? `নোট: ${esc(data.note)}` : "",
     "পেমেন্ট: ক্যাশ অন ডেলিভারি",
   ].filter(Boolean).join("\n");
-  const res = await fetch("https://connector-gateway.lovable.dev/telegram/sendMessage", {
+  const res = await fetch(botToken ? `https://api.telegram.org/bot${botToken}/sendMessage` : "https://connector-gateway.lovable.dev/telegram/sendMessage", {
     method: "POST",
-    headers: { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": telegramKey, "Content-Type": "application/json" },
+    headers: botToken ? { "Content-Type": "application/json" } : { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": telegramKey!, "Content-Type": "application/json" },
     body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }),
   });
   if (!res.ok) { console.error(`Telegram send failed [${res.status}]`); return { ok: false, error: "send_failed" }; }
