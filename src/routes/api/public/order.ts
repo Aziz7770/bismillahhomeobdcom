@@ -16,12 +16,16 @@ export const Route = createFileRoute("/api/public/order")({
       OPTIONS: async ({ request }) => new Response(null, { status: 204, headers: cors(request.headers.get("origin")) }),
       POST: async ({ request }) => {
         const headers = { "Content-Type": "application/json", ...cors(request.headers.get("origin")) };
+        const origin = request.headers.get("origin");
+        if (origin && !ALLOWED_ORIGINS.includes(origin) && origin !== new URL(request.url).origin) return new Response(JSON.stringify({ ok: false, error: "forbidden" }), { status: 403, headers });
         let body: unknown;
         try { body = await request.json(); } catch { return new Response(JSON.stringify({ ok: false, error: "invalid" }), { status: 400, headers }); }
         const parsed = orderSchema.safeParse(body);
         if (!parsed.success) return new Response(JSON.stringify({ ok: false, error: "invalid" }), { status: 400, headers });
         const { deliverOrder } = await import("@/lib/order-delivery.server");
         const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
+        const { allowOrderAttempt } = await import("@/lib/order-abuse.server");
+        if (!allowOrderAttempt(ip ?? "unknown")) return new Response(JSON.stringify({ ok: false, error: "rate_limited" }), { status: 429, headers });
         const result = await deliverOrder(parsed.data, { ip, ua: request.headers.get("user-agent") ?? undefined });
         return new Response(JSON.stringify(result), { status: result.ok ? 200 : 502, headers });
       },

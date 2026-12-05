@@ -47,3 +47,4 @@ use the editor.
 - Keep a single anonymous pending order ID across checkout retries and use the confirmed order ID for both Purchase channels; the completed-order boolean prevents refresh replay, while durable server idempotency remains separate from browser convenience guards.
 
 - Order delivery sends to Telegram directly when TELEGRAM_BOT_TOKEN is set (self-hosted, no Lovable dependency), else through the Lovable connector gateway, so the owner's Hostinger site keeps receiving orders without Lovable.
+- Order spam limit lives in src/lib/order-abuse.server.ts: 5 orders per IP per 10 min, per server instance only, because Lovable has no shared rate-limit store.
