@@ -33,3 +33,4 @@
 - [x] Recheck the active email domain and existing sender scaffolding after the latest request; no automatic send requested.
 - [x] Approved tracking safeguards: restrict both channels to the exact root hostname and suppress repeated Pixel calls for the same event name and ID; retain existing UUID pairing, order-ID Purchase and leaf canonicals.
 - [x] Add the owner's third Facebook video to the review section and a "আরও ভিডিও দেখুন" block with the two requested reels; 5 embeds verified on desktop/mobile.
+- [x] Audit the complete live checkout and Meta tracking path: one owner-approved labeled test order returned HTTP 200 with Telegram and test-only Meta acceptance, reload sent no second order, 40 regression tests passed, and evidence-backed fixes were reported without app-code changes.
