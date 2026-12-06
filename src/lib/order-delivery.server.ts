@@ -42,7 +42,7 @@ async function sendToTelegram(
         signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS),
       });
       if (!res.ok) {
-        console.error(`Telegram send failed [${res.status}]`);
+        console.error("Telegram send failed", res.status, (await res.text()).slice(0, 200));
         // Only a transient refusal is worth a second try; a rejected request never succeeds.
         if (attempt < TELEGRAM_ATTEMPTS && (res.status === 429 || res.status >= 500)) {
           await sleep(RETRY_DELAY_MS * attempt);
