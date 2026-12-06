@@ -99,7 +99,7 @@ const saved = await saveOrderBackup(JSON.stringify({ at: new Date().toISOString(
     }
 
     // Purchase goes out only here, after Telegram confirms delivery, so a failed order is never counted.
-    const trackingAccepted = await sendMetaEvent({ eventName: "Purchase", eventId: orderId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode }, client);
+    const trackingAccepted = await sendMetaEvent({ eventName: "Purchase", eventId: orderId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode, customer: { name: data.name, phone: data.phone, district: data.district, upazila: data.upazila }, }, client);
     return { ok: true, trackingAccepted, orderId };
   });
 }
