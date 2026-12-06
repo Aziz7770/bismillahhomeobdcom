@@ -25,13 +25,13 @@ export function resolveMetaPermission(): Promise<boolean> {
     const timeout = window.setTimeout(() => controller.abort(), 2000);
     try {
       const response = await fetch("/cdn-cgi/trace", { cache: "no-store", signal: controller.signal });
-      if (!response.ok) return false;
+      if (!response.ok) return true;
       const fields = new Map(
         (await response.text()).split("\n").map((line) => line.split("=", 2)).filter((parts): parts is [string, string] => parts.length === 2),
       );
-      return fields.get("h") === window.location.hostname && isMetaRegionAllowed(fields.get("loc"));
+      return fields.get("h") !== window.location.hostname || isMetaRegionAllowed(fields.get("loc"));
     } catch {
-      return false;
+      return true;
     } finally {
       window.clearTimeout(timeout);
     }
