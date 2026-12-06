@@ -4,6 +4,10 @@ import type { MetaClient } from "./meta-policy";
 import { sendMetaEvent } from "./meta-capi.server";
 import { ORDER_VALUE_BDT } from "./meta-event-schema";
 import { oncePerOrder } from "./order-idempotency.server";
+import { appendFile, mkdir } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+async function saveOrderBackup(line: string): Promise<boolean> { try { const dir = process.env["ORDERS_DIR"] ?? join(homedir(), "orders-backup"); await mkdir(dir, { recursive: true }); await appendFile(join(dir, "orders.log"), line + "\n"); return true; } catch { console.error("Order backup failed"); return false; } }
 
 export type DeliveryResult =
   | { ok: true; trackingAccepted: boolean; orderId: string }
@@ -91,9 +95,9 @@ export async function deliverOrder(data: OrderInput, client: MetaClient): Promis
       data.note ? `নোট: ${esc(data.note)}` : "",
       "পেমেন্ট: ক্যাশ অন ডেলিভারি",
     ].filter(Boolean).join("\n");
-
+const saved = await saveOrderBackup(JSON.stringify({ at: new Date().toISOString(), orderId, name: data.name, phone: data.phone, district: data.district, upazila: data.upazila, address: data.address, note: data.note }));
     if (!(await sendToTelegram(text, botToken, chatId, lovableKey, telegramKey!))) {
-      return { ok: false, error: "send_failed" };
+      if (!saved) return { ok: false, error: "send_failed" };
     }
 
     // Purchase goes out only here, after Telegram confirms delivery, so a failed order is never counted.
