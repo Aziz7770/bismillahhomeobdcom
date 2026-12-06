@@ -11,7 +11,7 @@ const RETRY_DELAY_MS = 400;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export type MetaServerEvent = {
-  eventName: "ViewContent" | "InitiateCheckout" | "Purchase";
+  eventName: "PageView" | "ViewContent" | "InitiateCheckout" | "Purchase";
   eventId: string;
   sourceUrl?: string | undefined;
   fbp?: string | undefined;
