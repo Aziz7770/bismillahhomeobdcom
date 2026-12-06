@@ -25,7 +25,8 @@ export function resolveMetaPermission(): Promise<boolean> {
     const timeout = window.setTimeout(() => controller.abort(), 2000);
     try {
       const response = await fetch("/cdn-cgi/trace", { cache: "no-store", signal: controller.signal });
-      if (!response.ok) return false;
+      // Self-hosted (no Cloudflare): /cdn-cgi/trace is absent, so the region is unknown; owner approved allowing tracking here.
+      if (!response.ok) return true;
       const fields = new Map(
         (await response.text()).split("\n").map((line) => line.split("=", 2)).filter((parts): parts is [string, string] => parts.length === 2),
       );
