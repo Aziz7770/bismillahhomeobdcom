@@ -106,7 +106,18 @@ function CheckoutPage() {
       markBrowserOrder();
       setStatus("done");
       // Same eventID as the server event; wait for permission without delaying the success screen.
-      void firePixelWhenPermitted("Purchase", confirmedOrderId, "testEventCode" in ctx ? ctx.testEventCode : undefined);
+      const { name: cName, phone: cPhone, district: cDistrict, upazila: cUpazila } = validated.data;
+const digits = cPhone.replace(/\D/g, "").replace(/^00/, "");
+const ph = digits.startsWith("880") ? digits : "880" + digits.replace(/^0/, "");
+const nameParts = cName.trim().split(/\s+/);
+const clean = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const userData: Record<string, string> = { country: "bd" };
+if (ph.length >= 12) { userData["ph"] = ph; userData["external_id"] = ph; }
+if (clean(nameParts[0] ?? "")) userData["fn"] = clean(nameParts[0] ?? "");
+if (nameParts.length > 1 && clean(nameParts[nameParts.length - 1] ?? "")) userData["ln"] = clean(nameParts[nameParts.length - 1] ?? "");
+if (clean(cUpazila)) userData["ct"] = clean(cUpazila);
+if (clean(cDistrict)) userData["st"] = clean(cDistrict);
+void firePixelWhenPermitted("Purchase", confirmedOrderId, "testEventCode" in ctx ? ctx.testEventCode : undefined, userData);
     } else {
       submitting.current = false;
       setStatus("error"); setErr("সারা দেশ থেকে অসংখ্য অর্ডার গৃহীত হওয়ার ফলে অর্ডারটি সঠিকভাবে পাঠাতে ব্যর্থ হয়েছে। প্রয়োজনে নিচের WhatsApp বাটনে চাপ দিয়ে আপনার অর্ডারটি লিখে পাঠিয়ে দিন।");
