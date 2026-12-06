@@ -76,6 +76,7 @@ export async function sendMetaEvent(e: MetaServerEvent, client: MetaClient): Pro
       custom_data: {
         currency: "BDT",
         value: e.value,
+        ...(e.eventName === "Purchase" ? { order_id: e.eventId } : {}),
         content_type: "product",
         content_ids: ["combo-pack"],
         contents: [{ id: "combo-pack", quantity: 1, item_price: e.value }],

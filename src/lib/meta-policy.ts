@@ -1,4 +1,4 @@
-export const META_HOSTS = ["bismillahhomeobd.com"];
+export const META_HOSTS = ["bismillahhomeobd.com", "www.bismillahhomeobd.com"];
 export const META_PIXEL_ID = "2295398234343731";
 
 // EU/EEA, UK, Switzerland and Canada require a choice the owner chose not to request.

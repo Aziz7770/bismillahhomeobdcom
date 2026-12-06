@@ -63,7 +63,7 @@ export function firePixel(eventName: string, eventId: string, testEventCode?: st
     const fbq = (window as MetaWindow).fbq;
     if (!fbq) return false;
     if (userData && eventName === "Purchase") fbq("init", META_PIXEL_ID, userData);
-    fbq("track", eventName, eventName === "PageView" ? {} : { currency: "BDT", value: ORDER_VALUE_BDT, content_type: "product", content_ids: ["combo-pack"], contents: [{ id: "combo-pack", quantity: 1, item_price: ORDER_VALUE_BDT }], num_items: 1 }, { eventID: eventId });
+    fbq("track", eventName, eventName === "PageView" ? {} : { currency: "BDT", value: ORDER_VALUE_BDT, ...(eventName === "Purchase" ? { order_id: eventId } : {}), content_type: "product", content_ids: ["combo-pack"], contents: [{ id: "combo-pack", quantity: 1, item_price: ORDER_VALUE_BDT }], num_items: 1 }, { eventID: eventId });
     reportedPixelEvents.add(key);
     return true;
   } catch { return false; }
