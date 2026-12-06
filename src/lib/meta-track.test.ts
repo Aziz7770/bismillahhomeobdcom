@@ -38,6 +38,7 @@ it.each(["ViewContent", "InitiateCheckout"] as const)("shares one UUID between %
   const payload = JSON.parse(fetchMock.mock.calls[0]?.[1].body);
   expect(payload.event_id).toMatch(/^[0-9a-f-]{36}$/);
   expect(fbq.mock.calls[0]?.[3]).toEqual({ eventID: payload.event_id });
+  expect(fbq.mock.calls[0]?.[2].contents).toEqual([{ id: "combo-pack", quantity: 1, item_price: 1450 }]);
 });
 
 it("does not capture identifiers or send events from preview", async () => {
