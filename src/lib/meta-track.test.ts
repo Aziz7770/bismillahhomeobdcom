@@ -6,12 +6,9 @@ const originalLocation = window.location;
 
 type EventPayload = { event_id?: string; eventName?: string; fbp?: string; fbc?: string };
 
-function mockMetaNetwork(region = "US") {
+function mockMetaNetwork() {
   const eventPayloads: EventPayload[] = [];
-  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (input === "/cdn-cgi/trace") {
-      return { ok: true, text: async () => `h=${window.location.hostname}\nloc=${region}\n` };
-    }
+  const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
     if (init?.body) eventPayloads.push(JSON.parse(String(init.body)) as EventPayload);
     return { ok: true, json: async () => ({ ok: true }) };
   });
@@ -85,19 +82,20 @@ it("does not capture identifiers or send events from preview", async () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it("captures no identifiers before the region lookup permits measurement", () => {
+it("captures no identifiers before permission has been resolved", () => {
   const { fetchMock } = mockMetaNetwork();
   expect(metaContext()).toEqual({});
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it("reports Purchase only once for the same confirmed order ID", async () => {
+it("reports Purchase only once for the same confirmed order ID and includes order_id", async () => {
   const fbq = vi.fn(); Object.assign(window, { fbq });
   mockMetaNetwork();
   await resolveMetaPermission();
   firePixel("Purchase", "confirmed-order-repeat-1234");
   firePixel("Purchase", "confirmed-order-repeat-1234");
   expect(fbq).toHaveBeenCalledOnce();
+  expect(fbq.mock.calls[0]?.[2].order_id).toBe("confirmed-order-repeat-1234");
   expect(fbq.mock.calls[0]?.[3]).toEqual({ eventID: "confirmed-order-repeat-1234" });
 });
 
@@ -111,36 +109,25 @@ it("does not collapse different events or orders into one event", async () => {
   expect(fbq).toHaveBeenCalledTimes(3);
 });
 
-it("does not initialize identifiers or send paired events on www", async () => {
+it("tracks on www the same way as on the bare domain", async () => {
   Object.defineProperty(window, "location", { value: new URL("https://www.bismillahhomeobd.com/"), configurable: true });
   const fbq = vi.fn(); Object.assign(window, { fbq });
-  const { fetchMock } = mockMetaNetwork();
-  expect(metaContext()).toEqual({});
+  const { eventPayloads } = mockMetaNetwork();
   await trackMetaEvent("ViewContent");
-  expect(fbq).not.toHaveBeenCalled();
-  expect(fetchMock).not.toHaveBeenCalled();
+  expect(fbq).toHaveBeenCalledOnce();
+  expect(eventPayloads).toHaveLength(1);
 });
 
-it.each(["DE", "GB", "CH", "CA", "XX", "T1"])("blocks Pixel, identifiers and CAPI in consent/unknown region %s", async (region) => {
+it("tracks without any network lookup before the event", async () => {
   const fbq = vi.fn(); Object.assign(window, { fbq });
-  const { eventPayloads } = mockMetaNetwork(region);
+  const { fetchMock, eventPayloads } = mockMetaNetwork();
   await trackMetaEvent("ViewContent");
-  expect(fbq).not.toHaveBeenCalled();
-  expect(eventPayloads).toHaveLength(0);
-  expect(metaContext()).toEqual({});
+  expect(fbq).toHaveBeenCalledOnce();
+  expect(fetchMock.mock.calls.every((call) => call[0] !== "/cdn-cgi/trace")).toBe(true);
+  expect(eventPayloads).toHaveLength(1);
 });
 
-it("fails closed when the region lookup fails", async () => {
-  const fbq = vi.fn(); Object.assign(window, { fbq });
-  const fetchMock = vi.fn().mockResolvedValue({ ok: false });
-  vi.stubGlobal("fetch", fetchMock);
-  await trackMetaEvent("ViewContent");
-  expect(fbq).not.toHaveBeenCalled();
-  expect(fetchMock).toHaveBeenCalledOnce();
-  expect(fetchMock.mock.calls[0]?.[0]).toBe("/cdn-cgi/trace");
-});
-
-it("Global Privacy Control blocks measurement everywhere without a region request", async () => {
+it("Global Privacy Control blocks measurement", async () => {
   Object.defineProperty(navigator, "globalPrivacyControl", { value: true, configurable: true });
   const fbq = vi.fn(); Object.assign(window, { fbq });
   const { fetchMock, eventPayloads } = mockMetaNetwork();
@@ -163,8 +150,9 @@ it("loads one Pixel and gives the initial PageView one UUID after permission", a
   expect(document.querySelectorAll('script[src*="fbevents.js"]')).toHaveLength(1);
 });
 
-it("does not load the Pixel when regional permission is denied", async () => {
-  mockMetaNetwork("DE");
+it("does not load the Pixel when Global Privacy Control is on", async () => {
+  Object.defineProperty(navigator, "globalPrivacyControl", { value: true, configurable: true });
+  mockMetaNetwork();
   await initializeMeta();
   expect(window).not.toHaveProperty("fbq");
   expect(document.querySelectorAll('script[src*="fbevents.js"]')).toHaveLength(0);
