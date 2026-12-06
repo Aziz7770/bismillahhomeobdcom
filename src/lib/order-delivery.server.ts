@@ -97,7 +97,9 @@ export async function deliverOrder(data: OrderInput, client: MetaClient): Promis
     ].filter(Boolean).join("\n");
 const saved = await saveOrderBackup(JSON.stringify({ at: new Date().toISOString(), orderId, name: data.name, phone: data.phone, district: data.district, upazila: data.upazila, address: data.address, note: data.note }));
     if (!(await sendToTelegram(text, botToken, chatId, lovableKey, telegramKey!))) {
-      if (!saved) return { ok: false, error: "send_failed" };
+      // A local backup file is not a delivery: the customer must not see a confirmed order the owner never received.
+      if (!saved) console.error("Order backup also failed — the order is not recoverable");
+      return { ok: false, error: "send_failed" };
     }
 
     // Purchase goes out only here, after Telegram confirms delivery, so a failed order is never counted.
