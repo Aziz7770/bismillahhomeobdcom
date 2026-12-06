@@ -18,7 +18,32 @@ export type MetaServerEvent = {
   fbc?: string | undefined;
   value: number;
   testEventCode?: string | undefined;
+  customer?: { name?: string | undefined; phone?: string | undefined; district?: string | undefined; upazila?: string | undefined } | undefined;
 };
+
+const normText = (v?: string) => (v ?? "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+function normPhoneBD(v?: string) {
+  let d = (v ?? "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("880")) return d;
+  if (d.startsWith("0")) d = d.slice(1);
+  return d ? "880" + d : "";
+}
+async function customerUserData(c: MetaServerEvent["customer"]) {
+  const out: Record<string, string[]> = {};
+  if (!c) return out;
+  const h = async (v: string) => (v ? [await sha256(v)] : undefined);
+  const ph = normPhoneBD(c.phone);
+  if (ph.length >= 12) { out["ph"] = [await sha256(ph)]; out["external_id"] = [await sha256(ph)]; }
+  const parts = (c.name ?? "").trim().split(/\s+/).filter(Boolean);
+  const fn = normText(parts[0]);
+  const ln = normText(parts.length > 1 ? parts[parts.length - 1] : "");
+  const fnH = await h(fn); if (fnH) out["fn"] = fnH;
+  const lnH = await h(ln); if (lnH) out["ln"] = lnH;
+  const ctH = await h(normText(c.upazila)); if (ctH) out["ct"] = ctH;
+  const stH = await h(normText(c.district)); if (stH) out["st"] = stH;
+  return out;
+}
 
 async function sha256(v: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
@@ -42,6 +67,7 @@ export async function sendMetaEvent(e: MetaServerEvent, client: MetaClient): Pro
       ...(e.sourceUrl ? { event_source_url: e.sourceUrl } : {}),
       user_data: {
         country: [await sha256("bd")],
+...(await customerUserData(e.customer)),
         ...(client.ip ? { client_ip_address: client.ip } : {}),
         ...(client.ua ? { client_user_agent: client.ua } : {}),
         ...(e.fbp ? { fbp: e.fbp } : {}),
