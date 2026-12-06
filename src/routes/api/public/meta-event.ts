@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { metaBrowserEventSchema, ORDER_VALUE_BDT } from "@/lib/meta-event-schema";
+import { metaClientFromHeaders } from "@/lib/meta-policy";
 
 // Self-hosted copies (Hostinger) have no Meta token and forward ViewContent/InitiateCheckout here.
 // Public by design: only those two event names are accepted; returns only ok.
@@ -22,8 +23,7 @@ export const Route = createFileRoute("/api/public/meta-event")({
         const parsed = metaBrowserEventSchema.safeParse(body);
         if (!parsed.success) return new Response(JSON.stringify({ ok: false }), { status: 400, headers });
         const { sendMetaEvent } = await import("@/lib/meta-capi.server");
-        const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
-        const ok = await sendMetaEvent({ ...parsed.data, value: ORDER_VALUE_BDT }, { ip, ua: request.headers.get("user-agent") ?? undefined });
+        const ok = await sendMetaEvent({ ...parsed.data, value: ORDER_VALUE_BDT }, metaClientFromHeaders(request.headers));
         return new Response(JSON.stringify({ ok }), { status: 200, headers });
       },
     },

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { orderSchema } from "@/lib/order-schema";
+import { metaClientFromHeaders } from "@/lib/meta-policy";
 
 // Self-hosted copies (e.g. Hostinger) have no order credentials; their checkout
 // forwards orders here. Public by design: input is validated, nothing is returned but ok/error.
@@ -23,10 +24,10 @@ export const Route = createFileRoute("/api/public/order")({
         const parsed = orderSchema.safeParse(body);
         if (!parsed.success) return new Response(JSON.stringify({ ok: false, error: "invalid" }), { status: 400, headers });
         const { deliverOrder } = await import("@/lib/order-delivery.server");
-        const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
+        const client = metaClientFromHeaders(request.headers);
         const { allowOrderAttempt } = await import("@/lib/order-abuse.server");
-        if (!allowOrderAttempt(ip ?? "unknown")) return new Response(JSON.stringify({ ok: false, error: "rate_limited" }), { status: 429, headers });
-        const result = await deliverOrder(parsed.data, { ip, ua: request.headers.get("user-agent") ?? undefined });
+        if (!allowOrderAttempt(client.ip ?? "unknown")) return new Response(JSON.stringify({ ok: false, error: "rate_limited" }), { status: 429, headers });
+        const result = await deliverOrder(parsed.data, client);
         return new Response(JSON.stringify(result), { status: result.ok ? 200 : 502, headers });
       },
     },

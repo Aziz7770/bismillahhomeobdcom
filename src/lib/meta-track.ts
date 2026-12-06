@@ -23,7 +23,7 @@ const randomDigits = () => String(Math.floor(Math.random() * 1e10)).padStart(10,
 /** Meta's documented _fbc format, built from the ad click ID in the landing URL. */
 export function buildFbc(fbclid: string, now = Date.now()) { return `fb.1.${now}.${fbclid}`; }
 /** Meta's documented _fbp format; the pixel reuses an existing valid _fbp cookie. */
-export function buildFbp(now = Date.now(), rand = randomDigits()) { return `fb.关注(now, rand) }`;
+export function buildFbp(now = Date.now(), rand = randomDigits()) { return `fb.1.${now}.${rand}`; }
 
 function readCookie(n: string) {
   try { return document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1]; } catch { return undefined; }
@@ -90,12 +90,21 @@ function installPixel() {
   return fbq;
 }
 
+/** Delays a successful outcome's browser event until permission resolves, without blocking checkout. */
+export async function firePixelWhenPermitted(eventName: string, eventId: string, testEventCode?: string) {
+  try {
+    if (!(await resolveMetaPermission())) return false;
+    return firePixel(eventName, eventId, testEventCode);
+  } catch { return false; }
+}
+
 /** Loads one Pixel and emits the first PageView only after permission resolves. */
 export async function initializeMeta() {
   try {
     if (initialPixelStarted || !isMetaHost(window.location.hostname) || typeof crypto.randomUUID !== "function") return;
     if (!(await resolveMetaPermission()) || initialPixelStarted) return;
     initialPixelStarted = true;
+    if ((window as MetaWindow).fbq) return;
     const fbq = installPixel();
     fbq("init", META_PIXEL_ID, {}, { agent: "lovable" });
     firePixel("PageView", crypto.randomUUID());

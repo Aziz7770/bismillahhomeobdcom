@@ -12,8 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { META_BOOTSTRAP } from "../lib/meta-policy";
-import { firePixel } from "../lib/meta-track";
+import { firePixel, initializeMeta } from "../lib/meta-track";
 
 function NotFoundComponent() {
   return (
@@ -123,12 +122,6 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
-        {/* Meta Pixel — only dataset "combo set". Base PageView only; installed at the owner's explicit request. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: META_BOOTSTRAP,
-          }}
-        />
       </head>
       <body>
         {children}
@@ -142,7 +135,10 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
 
-  // The head script counts the first page; count in-app page changes (e.g. to /checkout) too.
+  // Load the Pixel and count the first page only after the regional/GPC gate permits it.
+  useEffect(() => { void initializeMeta(); }, []);
+
+  // Count in-app page changes (e.g. to /checkout) too.
   useEffect(() => {
     return router.subscribe("onResolved", (event) => {
       if (event.fromLocation && event.fromLocation.pathname !== event.toLocation.pathname) {

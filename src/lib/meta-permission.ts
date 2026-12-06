@@ -4,7 +4,7 @@ let cachedPermission: boolean | undefined;
 let pendingPermission: Promise<boolean> | undefined;
 
 function gpcEnabled() {
-  return typeof navigator !== "undefined" && navigator.globalPrivacyControl === true;
+  return typeof navigator !== "undefined" && (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
 }
 
 export function hasMetaPermission() {

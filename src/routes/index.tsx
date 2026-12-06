@@ -312,9 +312,10 @@ function ProductPage() {
             </ul>
           </div>
         </div>
-        <p className="border-t border-border pb-20 pt-4 text-center md:pb-4 text-xs text-muted-foreground">
-          © ২০২৬ বিসমিল্লাহ হোমিও চেম্বার। সর্বস্বত্ব সংরক্ষিত।
-        </p>
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-border px-5 pb-20 pt-4 text-center text-xs text-muted-foreground md:flex-row md:pb-4">
+          <p>© ২০২৬ বিসমিল্লাহ হোমিও চেম্বার। সর্বস্বত্ব সংরক্ষিত।</p>
+          <Link className="font-medium text-foreground underline-offset-4 hover:underline" to="/privacy">গোপনীয়তা নীতি</Link>
+        </div>
       </footer>
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-card px-4 py-2 shadow-lg md:hidden">

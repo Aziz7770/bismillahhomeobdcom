@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { hasBrowserOrder, markBrowserOrder } from "@/hooks/use-browser-order";
+import { resetMetaPermissionForTests } from "@/lib/meta-permission";
+import { resetMetaTrackingForTests } from "@/lib/meta-track";
 
 const send = vi.hoisted(() => vi.fn());
 const originalLocation = window.location;
@@ -8,8 +10,8 @@ vi.mock("@tanstack/react-start", () => ({ useServerFn: () => send, createServerF
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options, Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
 import { Route } from "./checkout";
 
-beforeEach(() => { window.localStorage.clear(); window.sessionStorage.clear(); });
-afterEach(() => { vi.clearAllMocks(); window.localStorage.clear(); window.sessionStorage.clear(); Object.defineProperty(window, "location", { value: originalLocation, configurable: true }); vi.unstubAllGlobals(); });
+beforeEach(() => { window.localStorage.clear(); window.sessionStorage.clear(); resetMetaPermissionForTests(); resetMetaTrackingForTests(); });
+afterEach(() => { vi.clearAllMocks(); window.localStorage.clear(); window.sessionStorage.clear(); resetMetaPermissionForTests(); resetMetaTrackingForTests(); Object.defineProperty(window, "location", { value: originalLocation, configurable: true }); vi.unstubAllGlobals(); });
 it("keeps a delivered order successful when browser tracking throws", async () => {
   send.mockResolvedValue({ ok: true, trackingAccepted: false });
   Object.assign(window, { fbq: () => { throw new Error("blocked"); } });
@@ -70,7 +72,10 @@ it("allows another attempt when the first order fails", async () => {
 });
 it("sends the browser Purchase once with the same event ID the server uses", async () => {
   Object.defineProperty(window, "location", { value: new URL("https://bismillahhomeobd.com/checkout"), configurable: true });
-  const fetchMock = vi.fn().mockResolvedValue({ json: async () => ({ ok: true }) });
+  const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+    if (input === "/cdn-cgi/trace") return { ok: true, text: async () => "h=bismillahhomeobd.com\nloc=US\n" };
+    return { json: async () => ({ ok: true }) };
+  });
   vi.stubGlobal("fetch", fetchMock);
   send.mockResolvedValue({ ok: true, trackingAccepted: true });
   const fbq = vi.fn();
@@ -83,9 +88,10 @@ it("sends the browser Purchase once with the same event ID the server uses", asy
   fireEvent.change(screen.getByLabelText("থানা / উপজেলা *"), { target: { value: "সাভার" } });
   fireEvent.click(screen.getByRole("button", { name: "অর্ডার কনফার্ম করুন" }));
   await waitFor(() => expect(screen.getByRole("heading", { name: "অর্ডার সম্পন্ন হয়েছে" })).toBeInTheDocument());
+  await waitFor(() => expect(fbq.mock.calls.filter((c) => c[1] === "Purchase")).toHaveLength(1));
   const purchases = fbq.mock.calls.filter((c) => c[1] === "Purchase");
-  expect(purchases).toHaveLength(1);
-  const payload = JSON.parse(fetchMock.mock.calls[0]?.[1].body);
+  const orderCall = fetchMock.mock.calls.find((call) => call[0] === "/api/public/order");
+  const payload = JSON.parse(String(orderCall?.[1]?.body));
   expect(payload.orderId).toBe(payload.eventId);
   expect(purchases[0]?.[3]).toEqual({ eventID: payload.orderId });
   view.unmount();

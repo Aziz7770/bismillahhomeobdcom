@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { hasBrowserOrder, markBrowserOrder, useBrowserOrder } from "@/hooks/use-browser-order";
-import { firePixel, metaContext, trackMetaEvent } from "@/lib/meta-track";
+import { firePixelWhenPermitted, metaContext, trackMetaEvent } from "@/lib/meta-track";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 const productPhoto = { url: "/images/product.webp" };
@@ -88,8 +88,8 @@ function CheckoutPage() {
     if (ok) {
       markBrowserOrder();
       setStatus("done");
-      // Same eventID as the server event so Meta counts the order once. firePixel never throws.
-      firePixel("Purchase", confirmedOrderId, "testEventCode" in ctx ? ctx.testEventCode : undefined);
+      // Same eventID as the server event; wait for permission without delaying the success screen.
+      void firePixelWhenPermitted("Purchase", confirmedOrderId, "testEventCode" in ctx ? ctx.testEventCode : undefined);
     } else {
       submitting.current = false;
       setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন অথবা ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।");

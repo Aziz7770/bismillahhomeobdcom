@@ -1,5 +1,5 @@
 // Only dataset "combo set". Never send to any other dataset.
-import { isMetaSource } from "./meta-policy";
+import { isMetaServerAllowed, isMetaSource, type MetaClient } from "./meta-policy";
 const META_DATASET_ID = "2295398234343731";
 const META_GRAPH_VERSION = "v27.0";
 
@@ -16,8 +16,6 @@ export type MetaServerEvent = {
   sourceUrl?: string | undefined;
   fbp?: string | undefined;
   fbc?: string | undefined;
-  externalId?: string | undefined;
-  phone?: string | undefined;
   value: number;
   testEventCode?: string | undefined;
 };
@@ -27,17 +25,11 @@ async function sha256(v: string) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function normalizeBdPhone(value: string) {
-  const digits = value.replace(/\D/g, "");
-  const localDigits = digits.startsWith("880") ? digits.slice(3) : digits.replace(/^0/, "");
-  return `880${localDigits}`;
-}
-
-/** Sends one event via Conversions API. Same event_id + event_name as the pixel → Meta counts it once. */
-export async function sendMetaEvent(e: MetaServerEvent, client: { ip?: string | undefined; ua?: string | undefined }): Promise<boolean> {
+/** Sends one permitted ordinary event; customer matching requires explicit advertising acceptance. */
+export async function sendMetaEvent(e: MetaServerEvent, client: MetaClient): Promise<boolean> {
   try {
-    // The relay runs on Lovable, but the originating customer page must be on the merchant domain.
-    if (!isMetaSource(e.sourceUrl)) return false;
+    // Verify the originating merchant page and the latest request's region/GPC on every send.
+    if (!isMetaSource(e.sourceUrl) || !isMetaServerAllowed(client)) return false;
     const token = process.env["META_CAPI_ACCESS_TOKEN"];
     if (!token) return false;
     const configuredTestCode = e.testEventCode ?? process.env["META_TEST_EVENT_CODE"];
@@ -49,13 +41,11 @@ export async function sendMetaEvent(e: MetaServerEvent, client: { ip?: string | 
       action_source: "website",
       ...(e.sourceUrl ? { event_source_url: e.sourceUrl } : {}),
       user_data: {
-        ...(e.phone ? { ph: [await sha256(normalizeBdPhone(e.phone))] } : {}),
         country: [await sha256("bd")],
         ...(client.ip ? { client_ip_address: client.ip } : {}),
         ...(client.ua ? { client_user_agent: client.ua } : {}),
         ...(e.fbp ? { fbp: e.fbp } : {}),
         ...(e.fbc ? { fbc: e.fbc } : {}),
-        ...(e.externalId ? { external_id: [await sha256(e.externalId)] } : {}),
       },
       custom_data: {
         currency: "BDT",
@@ -70,6 +60,7 @@ export async function sendMetaEvent(e: MetaServerEvent, client: { ip?: string | 
     const url = `https://graph.facebook.com/${META_GRAPH_VERSION}/${META_DATASET_ID}/events?access_token=${encodeURIComponent(token)}`;
 
     for (let attempt = 1; attempt <= CAPI_ATTEMPTS; attempt++) {
+      if (!isMetaServerAllowed(client)) return false;
       try {
         const res = await fetch(url, {
           method: "POST",

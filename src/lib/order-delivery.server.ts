@@ -1,4 +1,5 @@
 import type { OrderInput } from "./order-schema";
+import type { MetaClient } from "./meta-policy";
 
 import { sendMetaEvent } from "./meta-capi.server";
 import { ORDER_VALUE_BDT } from "./meta-event-schema";
@@ -67,7 +68,7 @@ async function sendToTelegram(
   return false;
 }
 
-export async function deliverOrder(data: OrderInput, client: { ip?: string | undefined; ua?: string | undefined }): Promise<DeliveryResult> {
+export async function deliverOrder(data: OrderInput, client: MetaClient): Promise<DeliveryResult> {
   const orderId = data.orderId ?? data.eventId ?? crypto.randomUUID();
   return oncePerOrder(orderId, async () => {
     const lovableKey = process.env["LOVABLE_API_KEY"];
@@ -96,7 +97,7 @@ export async function deliverOrder(data: OrderInput, client: { ip?: string | und
     }
 
     // Purchase goes out only here, after Telegram confirms delivery, so a failed order is never counted.
-    const trackingAccepted = await sendMetaEvent({ eventName: "Purchase", eventId: orderId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, externalId: data.externalId, phone: data.phone, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode }, client);
+    const trackingAccepted = await sendMetaEvent({ eventName: "Purchase", eventId: orderId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode }, client);
     return { ok: true, trackingAccepted, orderId };
   });
 }
