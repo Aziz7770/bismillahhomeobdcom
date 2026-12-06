@@ -108,12 +108,12 @@ export async function initializeMeta() {
     if ((window as MetaWindow).fbq) return;
     const fbq = installPixel();
     fbq("init", META_PIXEL_ID, {}, { agent: "lovable" });
-    firePixel("PageView", crypto.randomUUID());
+    void trackMetaEvent("PageView");
   } catch { /* Analytics must never break the page. */ }
 }
 
 /** ViewContent / InitiateCheckout via pixel AND CAPI with one shared event_id. */
-export async function trackMetaEvent(eventName: "ViewContent" | "InitiateCheckout") {
+export async function trackMetaEvent(eventName: "PageView" | "ViewContent" | "InitiateCheckout") {
   try {
     if (!isMetaHost(window.location.hostname) || typeof crypto.randomUUID !== "function") return;
     if (!(await resolveMetaPermission())) return;
