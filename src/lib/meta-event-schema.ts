@@ -8,7 +8,7 @@ export const metaBrowserEventSchema = z.preprocess((input) => {
   const data = input as Record<string, unknown>;
   return { ...data, eventId: data["event_id"] ?? data["eventId"] };
 }, z.object({
-  eventName: z.enum(["ViewContent", "InitiateCheckout"]),
+  eventName: z.enum(["PageView", "ViewContent", "InitiateCheckout"]),
   eventId: z.string().trim().min(8).max(64),
   fbp: z.string().trim().max(1000).optional().catch(undefined),
   fbc: z.string().trim().max(1000).optional().catch(undefined),
