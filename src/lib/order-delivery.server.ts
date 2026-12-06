@@ -68,6 +68,25 @@ async function sendToTelegram(
   return false;
 }
 
+// If the order cannot reach Telegram, tell the owner (at most once per 10 minutes) that orders are being disrupted.
+let lastFailureAlertAt = 0;
+const FAILURE_ALERT_COOLDOWN_MS = 10 * 60 * 1000;
+async function sendFailureAlert(botToken: string, chatId: string): Promise<void> {
+  const now = Date.now();
+  if (now - lastFailureAlertAt < FAILURE_ALERT_COOLDOWN_MS) return;
+  lastFailureAlertAt = now;
+  try {
+    await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text: "⚠️ এখন অর্ডারের সমস্যা হচ্ছে, অর্ডার টেলিগ্রামে আসছে না। ক্রেতারা WhatsApp-এ অর্ডার পাঠাতে পারেন, সেখানে নজর রাখুন।" }),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch {
+    console.error("Failure alert could not be sent");
+  }
+}
+
 export async function deliverOrder(data: OrderInput, client: MetaClient): Promise<DeliveryResult> {
   const orderId = data.orderId ?? data.eventId ?? crypto.randomUUID();
   return oncePerOrder(orderId, async () => {
@@ -95,6 +114,7 @@ const saved = await saveOrderBackup(JSON.stringify({ at: new Date().toISOString(
     if (!(await sendToTelegram(text, botToken, chatId, lovableKey, telegramKey!))) {
       // A local backup file is not a delivery: the customer must not see a confirmed order the owner never received.
       if (!saved) console.error("Order backup also failed — the order is not recoverable");
+      await sendFailureAlert(botToken, chatId);
       return { ok: false, error: "send_failed" };
     }
 
