@@ -121,10 +121,9 @@ function OrderButton({ className = "" }: { className?: string }) {
   const classes = `flex h-11 w-full items-center justify-center gap-2 rounded-md bg-cta text-sm font-semibold text-cta-foreground shadow-md transition-opacity hover:opacity-90 ${className}`;
   if (locked) {
     return (
-      <div className={className}>
-        <p className="mb-1 text-center text-xs font-semibold text-primary">আপনার অর্ডার ইতিমধ্যে গ্রহণ করা হয়েছে</p>
-        <Button aria-label="অর্ডার সম্পন্ন হয়েছে" className={`flex h-11 w-full items-center justify-center gap-2 rounded-md bg-cta text-sm font-semibold text-cta-foreground shadow-md transition-opacity hover:opacity-90`} disabled />
-      </div>
+      <Button aria-label="অর্ডার সম্পন্ন হয়েছে" className={`${classes} px-2 text-xs leading-tight whitespace-normal`} disabled>
+        আপনার অর্ডার ইতিমধ্যে গ্রহণ করা হয়েছে
+      </Button>
     );
   }
   if (!ready) {
