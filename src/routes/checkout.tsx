@@ -33,6 +33,23 @@ const OTHER = "অন্যান্য";
 
 const ORDER_FALLBACK_URL = "/api/public/order";
 
+const WHATSAPP_NUMBER = "8801354452108";
+
+function whatsappOrderUrl(f: { name: string; phone: string; district: string; address: string; note: string }, upazila: string) {
+  const lines = [
+    "আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।",
+    "পণ্য: হোমিও কম্বো প্যাক × ১ — ৳১৪৫০",
+    `নাম: ${f.name}`,
+    `মোবাইল: ${f.phone}`,
+    `জেলা: ${f.district}`,
+    `থানা/উপজেলা: ${upazila}`,
+    `ঠিকানা: ${f.address || "—"}`,
+    f.note ? `নোট: ${f.note}` : "",
+    "পেমেন্ট: ক্যাশ অন ডেলিভারি",
+  ].filter(Boolean);
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
 const input = "h-10 w-full rounded-md border border-input bg-secondary/40 px-3 text-sm text-foreground outline-none focus:border-primary disabled:opacity-60";
 
 function CheckoutPage() {
@@ -92,7 +109,7 @@ function CheckoutPage() {
       void firePixelWhenPermitted("Purchase", confirmedOrderId, "testEventCode" in ctx ? ctx.testEventCode : undefined);
     } else {
       submitting.current = false;
-      setStatus("error"); setErr("অর্ডার পাঠানো যায়নি। আবার চেষ্টা করুন অথবা ০১৩৫৪৪৫২১০৮ নম্বরে কল করুন।");
+      setStatus("error"); setErr("সারা দেশ থেকে অসংখ্য অর্ডার গৃহীত হওয়ার ফলে অর্ডারটি সঠিকভাবে পাঠাতে ব্যর্থ হয়েছে। প্রয়োজনে নিচের WhatsApp বাটনে চাপ দিয়ে আপনার অর্ডারটি লিখে পাঠিয়ে দিন।");
     }
   }
 
@@ -159,6 +176,9 @@ function CheckoutPage() {
               </div>
             </section>
             {err && <p role="alert" className="text-sm font-medium text-destructive">{err}</p>}
+{status === "error" && (
+<a className="flex h-11 w-full items-center justify-center rounded-md bg-whatsapp text-sm font-semibold text-whatsapp-foreground shadow-md hover:opacity-90" href={whatsappOrderUrl(form, upazilaChoice === OTHER ? form.upazila : upazilaChoice)} rel="noreferrer" target="_blank">WhatsApp-এ অর্ডার পাঠান</a>
+)}
             <Button className="h-11 w-full" disabled={!ready || status === "sending"} type="submit">
               {status === "sending" ? "পাঠানো হচ্ছে..." : "অর্ডার কনফার্ম করুন"}
             </Button>
