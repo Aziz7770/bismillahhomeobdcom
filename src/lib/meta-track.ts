@@ -54,7 +54,7 @@ export function metaContext(): { testEventCode?: string | undefined; fbp?: strin
 }
 
 /** Fires the pixel event once (unless testing); returns false if permission or the pixel is unavailable. */
-export function firePixel(eventName: string, eventId: string, testEventCode?: string) {
+export function firePixel(eventName: string, eventId: string, testEventCode?: string, userData?: Record<string, string>) {
   try {
     if (!isMetaHost(window.location.hostname) || !hasMetaPermission()) return false;
     if (testEventCode) return true;
@@ -62,6 +62,7 @@ export function firePixel(eventName: string, eventId: string, testEventCode?: st
     if (reportedPixelEvents.has(key)) return true;
     const fbq = (window as MetaWindow).fbq;
     if (!fbq) return false;
+    if (userData && eventName === "Purchase") fbq("init", META_PIXEL_ID, userData);
     fbq("track", eventName, eventName === "PageView" ? {} : { currency: "BDT", value: ORDER_VALUE_BDT, content_type: "product", content_ids: ["combo-pack"], contents: [{ id: "combo-pack", quantity: 1, item_price: ORDER_VALUE_BDT }], num_items: 1 }, { eventID: eventId });
     reportedPixelEvents.add(key);
     return true;
@@ -91,10 +92,10 @@ function installPixel() {
 }
 
 /** Delays a successful outcome's browser event until permission resolves, without blocking checkout. */
-export async function firePixelWhenPermitted(eventName: string, eventId: string, testEventCode?: string) {
+export async function firePixelWhenPermitted(eventName: string, eventId: string, testEventCode?: string, userData?: Record<string, string>) {
   try {
     if (!(await resolveMetaPermission())) return false;
-    return firePixel(eventName, eventId, testEventCode);
+    return firePixel(eventName, eventId, testEventCode, userData);
   } catch { return false; }
 }
 
