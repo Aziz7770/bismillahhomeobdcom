@@ -95,7 +95,9 @@ export async function sendMetaEvent(e: MetaServerEvent, client: MetaClient): Pro
           signal: AbortSignal.timeout(CAPI_TIMEOUT_MS),
         });
         if (res.ok) {
-          const result = (await res.json()) as { events_received?: number };
+          const result = (await res.json()) as { events_received?: number; fbtrace_id?: string; messages?: string[] };
+      const ipPrivate = !client.ip || /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1|fc|fd)/i.test(client.ip);
+      console.log(`Meta CAPI ${e.eventName} accepted`, JSON.stringify({ received: result.events_received, trace: result.fbtrace_id, test: !!testEventCode, keys: Object.keys(event.user_data), ipPresent: !!client.ip, ipPrivateOrMissing: ipPrivate, msgs: result.messages }));
           return result.events_received === 1;
         }
         console.error(`Meta CAPI ${e.eventName} failed [${res.status}]`, (await res.text()).slice(0, 300));
