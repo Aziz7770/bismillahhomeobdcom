@@ -96,7 +96,7 @@ export async function deliverOrder(data: OrderInput, client: { ip?: string | und
     }
 
     // Purchase goes out only here, after Telegram confirms delivery, so a failed order is never counted.
-    const trackingAccepted = await sendMetaEvent({ eventName: "Purchase", eventId: orderId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, externalId: data.externalId, phone: data.phone, name: data.name, district: data.district, upazila: data.upazila, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode }, client);
+    const trackingAccepted = await sendMetaEvent({ eventName: "Purchase", eventId: orderId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, externalId: data.externalId, phone: data.phone, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode }, client);
     return { ok: true, trackingAccepted, orderId };
   });
 }

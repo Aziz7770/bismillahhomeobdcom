@@ -24,7 +24,7 @@ it("forwards the same event ID to the configured dataset and current Graph API",
   expect(fetchMock.mock.calls[0]?.[0]).toContain("/v27.0/2295398234343731/events");
 });
 
-it("hashes normalized Purchase customer fields and never sends the street address", async () => {
+it("hashes the normalized Bangladesh phone without expanding customer matching", async () => {
   vi.stubEnv("META_CAPI_ACCESS_TOKEN", "test-token");
   const fetchMock = mockMetaSuccess();
   await sendMetaEvent({
@@ -33,20 +33,16 @@ it("hashes normalized Purchase customer fields and never sends the street addres
     sourceUrl: "https://bismillahhomeobd.com/checkout",
     value: 1450,
     phone: "01712345678",
-    name: "  Azizur   Rahman ",
-    district: "Gopalganj District!",
-    upazila: "Kashiani Upazila",
   }, {});
   const bodyText = fetchMock.mock.calls[0]?.[1].body as string;
   const event = JSON.parse(bodyText).data[0];
   expect(event.user_data.ph).toEqual([await hash("8801712345678")]);
-  expect(event.user_data.fn).toEqual([await hash("azizur")]);
-  expect(event.user_data.ln).toEqual([await hash("rahman")]);
-  expect(event.user_data.ct).toEqual([await hash("kashianiupazila")]);
-  expect(event.user_data.st).toEqual([await hash("gopalganjdistrict")]);
   expect(event.user_data.country).toEqual([await hash("bd")]);
   expect(bodyText).not.toContain("01712345678");
-  expect(bodyText).not.toContain("Azizur");
+  expect(event.user_data).not.toHaveProperty("fn");
+  expect(event.user_data).not.toHaveProperty("ln");
+  expect(event.user_data).not.toHaveProperty("ct");
+  expect(event.user_data).not.toHaveProperty("st");
   expect(event.user_data).not.toHaveProperty("address");
 });
 

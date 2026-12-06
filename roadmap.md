@@ -25,7 +25,7 @@
 - [x] Disable order buttons and direct checkout after one successful order in the same browser; verified delivered test order, reload/new-tab persistence and failed-order retries.
 - [x] Unified existing paired Meta event IDs, kept Purchase tied to a stable order ID across retries, and restricted tracking to the two merchant hosts; 36 regression tests passed.
 - [x] Added self-referencing merchant-domain canonical links to both content pages; real labeled preview test order succeeded, reload retained completion, and preview sent no Meta requests.
-- [ ] PageView CAPI expansion withheld: product context reveals sensitive health information to Meta; PageView remains browser-only with UUIDs.
+- [x] Keep PageView browser-only with UUIDs; the owner confirmed this privacy choice on 2026-12-06 and declined server-side PageView CAPI.
 - [ ] Deploy these changes to the merchant site: requires publishing the hosted relay and the owner's Hostinger upload; live Meta receipt/deduplication not verified for this revision.
 - [x] Replace the video section with the owner's two Facebook videos; desktop playback and mobile rendering verified.
 - [x] Hide the Lovable badge through the supported hosting setting; the customer-facing badge is absent.
@@ -36,4 +36,5 @@
 - [x] Audit the complete live checkout and Meta tracking path: one owner-approved labeled test order returned HTTP 200 with Telegram and test-only Meta acceptance, reload sent no second order, 40 regression tests passed, and evidence-backed fixes were reported without app-code changes.
 - [x] Add order-ID idempotency, Telegram/CAPI timeout and bounded retry, WebP product imagery, and a mobile WhatsApp button that no longer covers the order button; 51 regression tests passed.
 - [x] Add origin checks and a per-instance order-attempt limit to /api/public/order; the owner accepted that Lovable has no shared cross-instance limit.
-- [ ] Reconcile the attached CAPI specification: add product contents, hashed Purchase name/location fields, and optional server test-event support while preserving the order flow; PageView CAPI awaits the owner's privacy choice.
+- [x] Reconcile the attached CAPI specification within Meta's sensitive-data limits: Graph API v27.0, matching product contents in Pixel/CAPI, normalized hashed BD phone, and optional server test-event support; no name/location matching expansion; 55 regression tests passed.
+- [ ] Advertising-consent route: awaiting the owner's choice between a regional consent banner and omitting Meta measurement in consent regions; no live event test or publish performed for this revision.

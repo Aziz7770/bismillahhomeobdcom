@@ -18,9 +18,6 @@ export type MetaServerEvent = {
   fbc?: string | undefined;
   externalId?: string | undefined;
   phone?: string | undefined;
-  name?: string | undefined;
-  district?: string | undefined;
-  upazila?: string | undefined;
   value: number;
   testEventCode?: string | undefined;
 };
@@ -29,9 +26,6 @@ async function sha256(v: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-
-const normalizeName = (value: string) => value.normalize("NFKC").trim().toLowerCase().replace(/\s+/gu, " ");
-const normalizeLocation = (value: string) => normalizeName(value).replace(/[^\p{L}]/gu, "");
 
 function normalizeBdPhone(value: string) {
   const digits = value.replace(/\D/g, "");
@@ -46,11 +40,6 @@ export async function sendMetaEvent(e: MetaServerEvent, client: { ip?: string | 
     if (!isMetaSource(e.sourceUrl)) return false;
     const token = process.env["META_CAPI_ACCESS_TOKEN"];
     if (!token) return false;
-    const nameParts = e.name ? normalizeName(e.name).split(" ") : [];
-    const firstName = nameParts[0];
-    const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : undefined;
-    const city = e.upazila ? normalizeLocation(e.upazila) : "";
-    const state = e.district ? normalizeLocation(e.district) : "";
     const configuredTestCode = e.testEventCode ?? process.env["META_TEST_EVENT_CODE"];
     const testEventCode = configuredTestCode && /^TEST\d{1,20}$/.test(configuredTestCode) ? configuredTestCode : undefined;
     const event = {
@@ -61,10 +50,6 @@ export async function sendMetaEvent(e: MetaServerEvent, client: { ip?: string | 
       ...(e.sourceUrl ? { event_source_url: e.sourceUrl } : {}),
       user_data: {
         ...(e.phone ? { ph: [await sha256(normalizeBdPhone(e.phone))] } : {}),
-        ...(firstName ? { fn: [await sha256(firstName)] } : {}),
-        ...(lastName ? { ln: [await sha256(lastName)] } : {}),
-        ...(city ? { ct: [await sha256(city)] } : {}),
-        ...(state ? { st: [await sha256(state)] } : {}),
         country: [await sha256("bd")],
         ...(client.ip ? { client_ip_address: client.ip } : {}),
         ...(client.ua ? { client_user_agent: client.ua } : {}),
