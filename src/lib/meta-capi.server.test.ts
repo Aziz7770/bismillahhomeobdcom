@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { sendMetaEvent } from "./meta-capi.server";
 
-const allowedClient = { country: "US", ip: "203.0.113.10", ua: "customer-browser" };
+const allowedClient = { ip: "203.0.113.10", ua: "customer-browser" };
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
@@ -26,7 +26,7 @@ it("forwards the same event ID to the configured dataset and current Graph API",
   expect(fetchMock.mock.calls[0]?.[0]).toContain("/v27.0/2295398234343731/events");
 });
 
-it("omits customer matching when no explicit advertising acceptance exists", async () => {
+it("omits customer matching when no customer details are given", async () => {
   vi.stubEnv("META_CAPI_ACCESS_TOKEN", "test-token");
   const fetchMock = mockMetaSuccess();
   await sendMetaEvent({ eventName: "Purchase", eventId: "order-customer-1234", sourceUrl: "https://bismillahhomeobd.com/checkout", value: 1450 }, allowedClient);
@@ -68,18 +68,19 @@ it("never calls Meta for preview traffic even when a token exists", async () => 
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it.each(["DE", "GB", "CH", "CA", "XX", "T1", undefined])("blocks server sending for consent or unknown region %s", async (country) => {
+it("blocks server sending under Global Privacy Control", async () => {
   vi.stubEnv("META_CAPI_ACCESS_TOKEN", "test-token");
   const fetchMock = mockMetaSuccess();
-  expect(await sendMetaEvent({ eventName: "ViewContent", eventId: "region-block-1234", sourceUrl: "https://bismillahhomeobd.com/", value: 1450 }, { country })).toBe(false);
+  expect(await sendMetaEvent({ eventName: "Purchase", eventId: "gpc-block-1234", sourceUrl: "https://bismillahhomeobd.com/checkout", value: 1450 }, { gpc: true })).toBe(false);
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it("blocks server sending under Global Privacy Control even outside consent regions", async () => {
+it("accepts the www host and adds order_id to Purchase", async () => {
   vi.stubEnv("META_CAPI_ACCESS_TOKEN", "test-token");
   const fetchMock = mockMetaSuccess();
-  expect(await sendMetaEvent({ eventName: "Purchase", eventId: "gpc-block-1234", sourceUrl: "https://bismillahhomeobd.com/checkout", value: 1450 }, { country: "US", gpc: true })).toBe(false);
-  expect(fetchMock).not.toHaveBeenCalled();
+  expect(await sendMetaEvent({ eventName: "Purchase", eventId: "order-www-12345678", sourceUrl: "https://www.bismillahhomeobd.com/checkout", value: 1450 }, allowedClient)).toBe(true);
+  const event = JSON.parse(fetchMock.mock.calls[0]?.[1].body).data[0];
+  expect(event.custom_data.order_id).toBe("order-www-12345678");
 });
 
 it("retries a permitted Meta request that fails with a transient error", async () => {
