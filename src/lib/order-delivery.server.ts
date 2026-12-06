@@ -30,12 +30,8 @@ async function sendToTelegram(
   lovableKey: string | undefined,
   telegramKey: string,
 ): Promise<boolean> {
-  const url = botToken
-    ? `https://api.telegram.org/bot${botToken}/sendMessage`
-    : "https://connector-gateway.lovable.dev/telegram/sendMessage";
-  const headers = botToken
-    ? { "Content-Type": "application/json" }
-    : { Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": telegramKey, "Content-Type": "application/json" };
+  const url = "https://api.telegram.org/bot" + botToken + "/sendMessage";
+  const headers = { "Content-Type": "application/json" };
 
   for (let attempt = 1; attempt <= TELEGRAM_ATTEMPTS; attempt++) {
     try {
@@ -80,7 +76,7 @@ export async function deliverOrder(data: OrderInput, client: MetaClient): Promis
     // Self-hosted (e.g. Hostinger): a raw bot token sends straight to Telegram with no Lovable dependency.
     const botToken = process.env["TELEGRAM_BOT_TOKEN"];
     const chatId = process.env["TELEGRAM_GROUP_CHAT_ID"] ?? process.env["TELEGRAM_CHAT_ID"];
-    if (!chatId || (!botToken && (!lovableKey || !telegramKey))) {
+    if (!chatId || !botToken) {
       console.error("Telegram is not configured");
       return { ok: false, error: "not_configured" };
     }
