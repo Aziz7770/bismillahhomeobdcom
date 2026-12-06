@@ -1,6 +1,19 @@
 export const META_HOSTS = ["bismillahhomeobd.com"];
 export const META_PIXEL_ID = "2295398234343731";
 
+// EU/EEA, UK, Switzerland and Canada require a choice the owner chose not to request.
+const CONSENT_REGIONS = new Set([
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IS", "IT", "LV", "LI", "LT", "LU", "MT", "NL", "NO", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+  "GB", "CH", "CA",
+]);
+
+export type MetaClient = {
+  ip?: string | undefined;
+  ua?: string | undefined;
+  country?: string | undefined;
+  gpc?: boolean | undefined;
+};
+
 export function isMetaHost(hostname: string): boolean {
   return META_HOSTS.includes(hostname);
 }
@@ -13,9 +26,27 @@ export function isMetaSource(sourceUrl?: string): boolean {
   } catch { return false; }
 }
 
+/** Fail closed for unknown, Tor and consent-region visitors. */
+export function isMetaRegionAllowed(country?: string | null): boolean {
+  if (!country) return false;
+  const code = country.trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(code) && code !== "XX" && code !== "T1" && !CONSENT_REGIONS.has(code);
+}
+
+export function isMetaServerAllowed(client: MetaClient): boolean {
+  return client.gpc !== true && isMetaRegionAllowed(client.country);
+}
+
+/** One request-metadata policy shared by both server functions and both public routes. */
+export function metaClientFromHeaders(headers: Headers): MetaClient {
+  return {
+    ip: headers.get("cf-connecting-ip") ?? headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined,
+    ua: headers.get("user-agent") ?? undefined,
+    country: headers.get("cf-ipcountry") ?? undefined,
+    gpc: headers.get("sec-gpc") === "1",
+  };
+}
+
 export function canonicalUrl(pathname: string): string {
   return new URL(pathname, "https://bismillahhomeobd.com").href;
 }
-
-/** One guarded initialization and one browser-only PageView per document. */
-export const META_BOOTSTRAP = `if(${JSON.stringify(META_HOSTS)}.includes(window.location.hostname)&&!window.fbq){!function(f,b,e,v,n,t,s){n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}',{}, {agent:'lovable'});if(typeof crypto.randomUUID==='function')fbq('track','PageView',{}, {eventID:crypto.randomUUID()});}`;
