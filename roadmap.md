@@ -39,3 +39,7 @@
 - [x] Reconcile the attached CAPI specification within Meta's sensitive-data limits: Graph API v27.0, matching product contents in Pixel/CAPI, and optional server test-event support; no customer matching without explicit advertising acceptance.
 - [x] Implement the owner's no-banner consent choice: regional/GPC gates for Pixel, identifier capture and every CAPI path, deferred browser Purchase without blocking checkout, and a linked privacy page; 88 regression tests and browser privacy navigation passed; no live event test or publish performed.
 - [x] Recheck the requested email sender infrastructure after the owner's latest repeated setup request; the domain remains active and ready, so no email change was needed.
+- [ ] Make the Hostinger deployment work on web-only hosting: static front-end plus same-origin PHP order/Meta endpoints, direct Telegram delivery, durable idempotency and rate limiting.
+- [ ] Verify the PHP endpoints and the complete checkout flow without sending a real customer order.
+- [ ] Check domain DNS and document the exact GitHub-to-Hostinger deployment and Telegram configuration; do not claim Git auto-deploy is configured without evidence.
+- [ ] Report the recoverable backlog accurately: existing local order backups are not a hosted queue and cannot prove how many historical orders failed.
