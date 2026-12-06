@@ -28,7 +28,8 @@ export function isMetaSource(sourceUrl?: string): boolean {
 
 /** Fail closed for unknown, Tor and consent-region visitors. */
 export function isMetaRegionAllowed(country?: string | null): boolean {
-  if (!country) return false;
+  // Self-hosted (no Cloudflare): country header is absent; owner approved allowing unknown country.
+  if (!country) return true;
   const code = country.trim().toUpperCase();
   return /^[A-Z]{2}$/.test(code) && code !== "XX" && code !== "T1" && !CONSENT_REGIONS.has(code);
 }
