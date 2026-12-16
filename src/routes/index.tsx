@@ -157,13 +157,20 @@ function ProductPage() {
               <span className="block text-[10px] text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</span>
             </span>
           </a>
-
+          <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+            <a className="transition-colors hover:text-primary" href="#top">হোম</a>
+            <a className="transition-colors hover:text-primary" href="#ingredients">উপাদান</a>
+            <a className="transition-colors hover:text-primary" href="#contact">যোগাযোগ</a>
+          </nav>
+          <a aria-label="WhatsApp-এ যোগাযোগ" className="flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary" href={orderLink} rel="noreferrer" target="_blank">
+            <WhatsAppIcon className="size-5" />
+          </a>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-5 pb-16" id="top">
 
-        <section className="mt-5 grid gap-6 lg:grid-cols-2">
+        <section className="mt-8 grid gap-8 lg:grid-cols-2">
           <div className="gallery-card flex items-center justify-center rounded-2xl p-6">
             <img
               alt="কম্বো প্যাকের দুটি ৩০ মি.লি. ড্রপের বোতল"
@@ -178,7 +185,7 @@ function ProductPage() {
             <span className="inline-block rounded-full bg-destructive px-2.5 py-0.5 text-[11px] font-semibold text-destructive-foreground">
               ১৫% ছাড়
             </span>
-            <h1 className="mt-2 text-3xl font-bold text-foreground">হোমিও কম্বো প্যাক</h1>
+            <h1 className="mt-3 text-4xl font-bold leading-tight text-foreground">হোমিও কম্বো প্যাক</h1>
             <p className="mt-1 text-xs text-muted-foreground">Combo Pack · ২ × ৩০ মি.লি.</p>
             <div className="mt-4 flex items-baseline gap-2">
               <span className="text-4xl font-bold text-primary">৳১৪৫০</span>
