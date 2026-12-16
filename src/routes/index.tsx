@@ -118,7 +118,7 @@ function FacebookIcon({ className = "" }: { className?: string }) {
 
 function OrderButton({ className = "" }: { className?: string }) {
   const { locked, ready } = useBrowserOrder();
-  const classes = `flex h-11 w-full items-center justify-center gap-2 rounded-md bg-cta text-sm font-semibold text-cta-foreground shadow-md transition-opacity hover:opacity-90 ${className}`;
+  const classes = `flex h-12 w-full items-center justify-center gap-2 rounded-lg btn-cta text-sm font-semibold text-cta-foreground transition-opacity hover:opacity-90 ${className}`;
   if (locked) {
     return (
       <Button aria-label="অর্ডার সম্পন্ন হয়েছে" className={`${classes} px-2 text-xs leading-tight whitespace-normal`} disabled>
@@ -143,12 +143,12 @@ function ProductPage() {
     return () => clearTimeout(t);
   }, []);
   return (
-    <div className="min-h-screen bg-background">
-      <div className="bg-primary py-1 text-center text-xs text-primary-foreground">
+    <div className="min-h-screen bg-page">
+      <div className="topbar-gradient py-1.5 text-center text-xs font-medium text-primary-foreground">
         দিবা রাত্রি আপনাদের সেবায় নিয়োজিত
       </div>
 
-      <header className="border-b border-border bg-card">
+      <header className="sticky top-0 z-30 border-b border-border bg-card shadow-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <a className="flex items-center gap-2" href="#top">
             <img alt="বিসমিল্লাহ হোমিও চেম্বার লোগো" className="size-11 rounded-full" height="256" src={shopLogo.url} width="256" />
@@ -164,7 +164,7 @@ function ProductPage() {
       <main className="mx-auto max-w-6xl px-5 pb-16" id="top">
 
         <section className="mt-5 grid gap-6 lg:grid-cols-2">
-          <div className="flex items-center justify-center rounded-xl border border-border bg-card p-6">
+          <div className="gallery-card flex items-center justify-center rounded-2xl p-6">
             <img
               alt="কম্বো প্যাকের দুটি ৩০ মি.লি. ড্রপের বোতল"
               className="aspect-square w-full max-w-md object-contain"
@@ -181,7 +181,7 @@ function ProductPage() {
             <h1 className="mt-2 text-3xl font-bold text-foreground">হোমিও কম্বো প্যাক</h1>
             <p className="mt-1 text-xs text-muted-foreground">Combo Pack · ২ × ৩০ মি.লি.</p>
             <div className="mt-4 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-primary">৳১৪৫০</span>
+              <span className="text-4xl font-bold text-primary">৳১৪৫০</span>
               <span className="text-sm text-muted-foreground line-through">৳১৭০০</span>
             </div>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">
@@ -195,7 +195,7 @@ function ProductPage() {
                 { icon: Wallet, label: "ক্যাশ অন ডেলিভারি" },
                 { icon: ShieldCheck, label: "গোপনীয় ও নিরাপদ ডেলিভারি" },
               ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex flex-col items-center gap-1 rounded-lg border border-border bg-card p-3 text-center text-[11px] text-foreground">
+                <div key={label} className="trust-box flex flex-col items-center gap-1 rounded-lg p-3 text-center text-[11px] font-medium text-foreground">
                   <Icon aria-hidden="true" className="size-4 text-primary" />
                   {label}
                 </div>
@@ -206,7 +206,7 @@ function ProductPage() {
         </section>
 
         <section className="mt-8 grid gap-4 md:grid-cols-3">
-          <div className="rounded-xl border border-border bg-card p-5">
+          <div className="card-soft card-green rounded-xl p-5">
             <h2 className="font-bold text-foreground">প্যাকেজের বৈশিষ্ট্য</h2>
             <ul className="mt-3 space-y-2">
               {packageFeatures.map((item) => (
@@ -217,13 +217,13 @@ function ProductPage() {
               ))}
             </ul>
           </div>
-          <div className="rounded-xl border border-border bg-card p-5">
+          <div className="card-soft card-amber rounded-xl p-5">
             <h2 className="font-bold text-foreground">ব্যবহারের নিয়ম</h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               প্রতিটি বোতলের সাথে ব্যবহারের বিস্তারিত নির্দেশিকা বা প্রেসক্রিপশন প্রদান করা হবে।
             </p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-5" id="ingredients">
+          <div className="card-soft card-blue rounded-xl p-5" id="ingredients">
             <h2 className="font-bold text-foreground">উপাদান</h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               উপাদানের পূর্ণ তালিকা প্রতিটি বোতলের গায়ে মুদ্রিত আছে।
@@ -232,7 +232,7 @@ function ProductPage() {
         </section>
 
         <section className="mt-10">
-          <h2 className="text-xl font-bold text-foreground">গ্রাহকের বাস্তব অভিজ্ঞতা এবং বিস্তারিত</h2>
+          <h2 className="section-title text-xl font-bold text-foreground">গ্রাহকের বাস্তব অভিজ্ঞতা এবং বিস্তারিত</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {reviewVideos.map((url, i) => (
               <FacebookVideo key={url} url={url} number={i + 1} />
@@ -255,12 +255,12 @@ function ProductPage() {
         </section>
 
         <section className="mt-10">
-          <h2 className="text-xl font-bold text-foreground">পণ্যটি সম্পর্কে বিস্তারিত</h2>
+          <h2 className="section-title text-xl font-bold text-foreground">পণ্যটি সম্পর্কে বিস্তারিত</h2>
           <p className="mt-2 text-sm text-muted-foreground">অর্ডার করার আগে নিচের তথ্যগুলো দেখে নিন:</p>
-          <div className="mt-4 space-y-3">
+          <div className="info-steps mt-4 space-y-3">
             {infoBlocks.map(({ icon: Icon, title, lines }) => (
-              <div key={title} className="rounded-xl border border-border bg-card p-4">
-                <h3 className="flex items-center gap-2 font-bold text-primary">
+              <div key={title} className="rounded-xl p-4">
+                <h3 className="flex items-center gap-2 font-bold">
                   <Icon aria-hidden="true" className="size-4" /> {title}
                 </h3>
                 {lines.map((line) => (
@@ -270,7 +270,7 @@ function ProductPage() {
             ))}
           </div>
 
-          <div className="mt-4 rounded-xl border-2 border-primary/40 bg-secondary/40 p-4 text-center">
+          <div className="closing-box mt-4 rounded-xl p-5 text-center">
             <p className="text-sm text-foreground">
               পণ্যটি অর্ডার করতে নিচের বাটনে চাপ দিন। অর্ডারের পর আমরা ফোন করে নিশ্চিত করব।
             </p>
@@ -281,10 +281,10 @@ function ProductPage() {
 
 
         <section className="mt-10">
-          <h2 className="text-xl font-bold text-foreground">সাধারণ জিজ্ঞাসা ({faqs.length.toLocaleString("bn-BD")})</h2>
+          <h2 className="section-title text-xl font-bold text-foreground">সাধারণ জিজ্ঞাসা ({faqs.length.toLocaleString("bn-BD")})</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {faqs.map(({ q, a }) => (
-              <div key={q} className="rounded-xl border border-border bg-card p-4">
+              <div key={q} className="faq-card rounded-xl p-4">
                 <h3 className="text-sm font-semibold text-foreground">{q}</h3>
                 <p className="mt-2 border-t border-border pt-2 text-sm text-muted-foreground">{a}</p>
               </div>
@@ -293,7 +293,7 @@ function ProductPage() {
         </section>
       </main>
 
-      <footer className="border-t border-border bg-card" id="contact">
+      <footer className="footer-dark border-t border-border" id="contact">
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 md:grid-cols-2">
           <div>
             <p className="flex items-center gap-2 text-lg font-bold text-foreground">
