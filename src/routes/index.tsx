@@ -1,14 +1,14 @@
 import {
-  CheckCircle2,
+  CheckCircle,
   CreditCard,
   FlaskConical,
   Mail,
   MapPin,
   Package,
+  PackageCheck,
   Phone,
   ShieldCheck,
   Truck,
-  Wallet,
   Droplets,
 } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -65,9 +65,7 @@ const infoBlocks = [
   {
     icon: FlaskConical,
     title: "উপাদান সম্পর্কে",
-    lines: [
-      "প্রতিটি বোতলের গায়ে উপাদানের তালিকা মুদ্রিত আছে।",
-    ],
+    lines: ["প্রতিটি বোতলের গায়ে উপাদানের তালিকা মুদ্রিত আছে।"],
   },
   {
     icon: Droplets,
@@ -92,11 +90,14 @@ const moreVideos: string[] = [
 ];
 
 const faqs = [
-  { q: "কীভাবে অর্ডার করব?", a: "\"এখনই অর্ডার করুন\" বাটনে চাপ দিয়ে চেকআউট পাতায় নাম, ঠিকানা ও ফোন নম্বর দিন।" },
+  { q: "কীভাবে অর্ডার করব?", a: '"এখনই অর্ডার করুন" বাটনে চাপ দিয়ে চেকআউট পাতায় নাম, ঠিকানা ও ফোন নম্বর দিন।' },
   { q: "ডেলিভারিতে কত দিন লাগে?", a: "সাধারণত ২–৩ দিনের মধ্যে সারা দেশে ডেলিভারি দেওয়া হয়।" },
   { q: "পেমেন্ট কীভাবে করব?", a: "পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন (ক্যাশ অন ডেলিভারি)।" },
   { q: "প্যাকেজে কয়টি বোতল থাকে?", a: "দুটি — প্রতিটি ৩০ মি.লি. কম্বিনেশন ড্রপ।" },
-  { q: "ব্যবহারের নিয়ম কোথায় পাব?", a: "প্রতিটি বোতলের সাথে ব্যবহারের বিস্তারিত নির্দেশিকা বা প্রেসক্রিপশন প্রদান করা হবে।" },
+  {
+    q: "ব্যবহারের নিয়ম কোথায় পাব?",
+    a: "প্রতিটি বোতলের সাথে ব্যবহারের বিস্তারিত নির্দেশিকা বা প্রেসক্রিপশন প্রদান করা হবে।",
+  },
   { q: "পরামর্শ নিতে চাইলে?", a: "০১৩৫৪৪৫২১০৮ নম্বরে কল বা WhatsApp করুন।" },
 ];
 
@@ -118,11 +119,15 @@ function FacebookIcon({ className = "" }: { className?: string }) {
 
 function OrderButton({ className = "" }: { className?: string }) {
   const { locked, ready } = useBrowserOrder();
-  const classes = `flex h-12 w-full items-center justify-center gap-2 rounded-lg btn-cta text-sm font-semibold text-cta-foreground transition-opacity hover:opacity-90 ${className}`;
+  const classes = `inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-offer px-8 text-sm font-medium text-offer-foreground transition-colors ${className}`;
   if (locked) {
     return (
-      <Button aria-label="অর্ডার সম্পন্ন হয়েছে" className={`${classes} px-2 text-xs leading-tight whitespace-normal`} disabled>
-        আপনার অর্ডার ইতিমধ্যে গ্রহণ করা হয়েছে
+      <Button
+        aria-label="অর্ডার সম্পন্ন হয়েছে"
+        className={`${classes} px-2 text-xs leading-tight whitespace-normal`}
+        disabled
+      >
+        <CheckCircle aria-hidden="true" className="size-4" /> আপনার অর্ডার ইতিমধ্যে গ্রহণ করা হয়েছে
       </Button>
     );
   }
@@ -131,7 +136,9 @@ function OrderButton({ className = "" }: { className?: string }) {
   }
   return (
     <Button asChild className={classes}>
-      <Link to="/checkout"><CreditCard aria-hidden="true" className="size-4" /> এখনই অর্ডার করুন</Link>
+      <Link to="/checkout">
+        <CreditCard aria-hidden="true" className="size-4" /> এখনই অর্ডার করুন
+      </Link>
     </Button>
   );
 }
@@ -139,42 +146,70 @@ function OrderButton({ className = "" }: { className?: string }) {
 function ProductPage() {
   useEffect(() => {
     // Short wait so the pixel has set its _fbp cookie for server-side matching.
-    const t = setTimeout(() => { void trackMetaEvent("ViewContent"); }, 1200);
+    const t = setTimeout(() => {
+      void trackMetaEvent("ViewContent");
+    }, 1200);
     return () => clearTimeout(t);
   }, []);
   return (
-    <div className="min-h-screen bg-page">
-      <div className="topbar-gradient py-1.5 text-center text-xs font-medium text-primary-foreground">
-        দিবা রাত্রি আপনাদের সেবায় নিয়োজিত
-      </div>
-
-      <header className="sticky top-0 z-30 border-b border-border bg-card shadow-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+    <div className="chamber min-h-screen">
+      <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+        <div className="gradient-primary">
+          <div className="container mx-auto flex items-center justify-center px-4 py-1.5 text-xs text-primary-foreground">
+            <span>দিবা রাত্রি আপনাদের চিকিৎসা সেবায় নিয়োজিত</span>
+          </div>
+        </div>
+        <div className="container mx-auto flex items-center justify-between px-4 py-3">
           <a className="flex items-center gap-2" href="#top">
-            <img alt="বিসমিল্লাহ হোমিও চেম্বার লোগো" className="size-11 rounded-full" height="256" src={shopLogo.url} width="256" />
-            <span className="leading-tight">
-              <span className="block text-lg font-bold text-foreground">বিসমিল্লাহ হোমিও চেম্বার</span>
-              <span className="block text-[10px] text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</span>
-            </span>
+            <img
+              alt="বিসমিল্লাহ হোমিও চেম্বার লোগো"
+              className="h-10 w-10 rounded-full object-cover"
+              height="256"
+              src={shopLogo.url}
+              width="256"
+            />
+            <div>
+              <p className="text-lg font-bold leading-tight text-foreground">বিসমিল্লাহ হোমিও চেম্বার</p>
+              <p className="text-[10px] text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</p>
+            </div>
           </a>
-          <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-            <a className="transition-colors hover:text-primary" href="#top">হোম</a>
-            <a className="transition-colors hover:text-primary" href="#ingredients">উপাদান</a>
-            <a className="transition-colors hover:text-primary" href="#contact">যোগাযোগ</a>
+          <nav className="hidden items-center gap-6 md:flex">
+            <a className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary" href="#top">
+              হোম
+            </a>
+            <a
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+              href="#ingredients"
+            >
+              উপাদান
+            </a>
+            <a
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+              href="#contact"
+            >
+              যোগাযোগ
+            </a>
           </nav>
-          <a aria-label="WhatsApp-এ যোগাযোগ" className="flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary" href={orderLink} rel="noreferrer" target="_blank">
-            <WhatsAppIcon className="size-5" />
-          </a>
+          <div className="flex items-center gap-3">
+            <a
+              aria-label="WhatsApp-এ যোগাযোগ"
+              className="flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary md:hidden"
+              href={orderLink}
+              rel="noreferrer"
+              target="_blank"
+            >
+              <WhatsAppIcon className="size-5" />
+            </a>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-5 pb-16" id="top">
-
-        <section className="mt-8 grid gap-8 lg:grid-cols-2">
-          <div className="gallery-card flex items-center justify-center rounded-2xl p-6">
+      <main className="container mx-auto px-4 py-8" id="top">
+        <div className="grid gap-8 md:grid-cols-2">
+          <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
             <img
               alt="কম্বো প্যাকের দুটি ৩০ মি.লি. ড্রপের বোতল"
-              className="aspect-square w-full max-w-md object-contain"
+              className="aspect-square w-full object-cover"
               height="1024"
               src={productPhoto.url}
               width="1024"
@@ -182,175 +217,196 @@ function ProductPage() {
           </div>
 
           <div>
-            <span className="inline-block rounded-full bg-destructive px-2.5 py-0.5 text-[11px] font-semibold text-destructive-foreground">
+            <span className="inline-block rounded-full bg-offer px-3 py-1 text-xs font-bold text-offer-foreground">
               ১৫% ছাড়
             </span>
-            <h1 className="mt-3 text-4xl font-bold leading-tight text-foreground">হোমিও কম্বো প্যাক</h1>
-            <p className="mt-1 text-xs text-muted-foreground">Combo Pack · ২ × ৩০ মি.লি.</p>
+            <h1 className="mt-2 text-2xl font-bold text-foreground md:text-3xl">হোমিও কম্বো প্যাক</h1>
+            <p className="text-sm text-muted-foreground">Combo Pack · ২ × ৩০ মি.লি.</p>
             <div className="mt-4 flex items-baseline gap-2">
-              <span className="text-4xl font-bold text-primary">৳১৪৫০</span>
-              <span className="text-sm text-muted-foreground line-through">৳১৭০০</span>
+              <span className="text-3xl font-bold text-primary">৳১৪৫০</span>
+              <span className="text-lg text-muted-foreground line-through">৳১৭০০</span>
             </div>
-            <p className="mt-4 text-sm leading-6 text-muted-foreground">
-              দুটি হোমিওপ্যাথিক কম্বিনেশন ড্রপের একটি সেট। প্রতিটি বোতল ৩০ মি.লি.। উপাদানের তালিকা বোতলের গায়ে
-              মুদ্রিত আছে।
+            <p className="mt-4 text-sm text-foreground">
+              দুটি হোমিওপ্যাথিক কম্বিনেশন ড্রপের একটি সেট। প্রতিটি বোতল ৩০ মি.লি.। উপাদানের তালিকা বোতলের গায়ে মুদ্রিত
+              আছে।
             </p>
-            <OrderButton className="mt-6" />
-            <div className="mt-5 grid grid-cols-3 gap-2">
+            <div className="mt-6">
+              <OrderButton />
+            </div>
+            <div className="mt-6 grid grid-cols-3 gap-2 text-[11px] text-foreground">
               {[
                 { icon: Truck, label: "২-৩ দিনে ডেলিভারি" },
-                { icon: Wallet, label: "ক্যাশ অন ডেলিভারি" },
+                { icon: PackageCheck, label: "ক্যাশ অন ডেলিভারি" },
                 { icon: ShieldCheck, label: "গোপনীয় ও নিরাপদ ডেলিভারি" },
               ].map(({ icon: Icon, label }) => (
-                <div key={label} className="trust-box flex flex-col items-center gap-1 rounded-lg p-3 text-center text-[11px] font-medium text-foreground">
+                <div
+                  key={label}
+                  className="flex flex-col items-center gap-1 rounded-lg border border-border bg-secondary/30 p-2 text-center"
+                >
                   <Icon aria-hidden="true" className="size-4 text-primary" />
-                  {label}
+                  <span>{label}</span>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">অর্ডার বা পরামর্শের জন্য কল করুন: ০১৩৫৪৪৫২১০৮</p>
+            <p className="mt-3 text-xs font-medium text-muted-foreground">
+              অর্ডার বা পরামর্শের জন্য কল করুন: ০১৩৫৪৪৫২১০৮
+            </p>
           </div>
-        </section>
+        </div>
 
-        <section className="mt-8 grid gap-4 md:grid-cols-3">
-          <div className="card-soft card-green rounded-xl p-5">
-            <h2 className="font-bold text-foreground">প্যাকেজের বৈশিষ্ট্য</h2>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="rounded-xl border border-border bg-card p-5">
+            <h2 className="font-semibold text-foreground">প্যাকেজের বৈশিষ্ট্য</h2>
             <ul className="mt-3 space-y-2">
               {packageFeatures.map((item) => (
-                <li key={item} className="flex gap-2 text-sm text-foreground">
-                  <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-                  {item}
+                <li key={item} className="flex items-start gap-2 text-sm text-foreground">
+                  <CheckCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" /> {item}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="card-soft card-amber rounded-xl p-5">
-            <h2 className="font-bold text-foreground">ব্যবহারের নিয়ম</h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          <div className="rounded-xl border border-border bg-card p-5">
+            <h2 className="font-semibold text-foreground">ব্যবহারের নিয়ম</h2>
+            <p className="mt-3 text-sm text-foreground">
               প্রতিটি বোতলের সাথে ব্যবহারের বিস্তারিত নির্দেশিকা বা প্রেসক্রিপশন প্রদান করা হবে।
             </p>
           </div>
-          <div className="card-soft card-blue rounded-xl p-5" id="ingredients">
-            <h2 className="font-bold text-foreground">উপাদান</h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              উপাদানের পূর্ণ তালিকা প্রতিটি বোতলের গায়ে মুদ্রিত আছে।
-            </p>
+          <div className="rounded-xl border border-border bg-card p-5" id="ingredients">
+            <h2 className="font-semibold text-foreground">উপাদান</h2>
+            <p className="mt-3 text-sm text-foreground">উপাদানের পূর্ণ তালিকা প্রতিটি বোতলের গায়ে মুদ্রিত আছে।</p>
           </div>
-        </section>
+        </div>
 
-        <section className="mt-10">
-          <h2 className="section-title text-xl font-bold text-foreground">গ্রাহকের বাস্তব অভিজ্ঞতা এবং বিস্তারিত</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-10 space-y-4">
+          <h2 className="text-xl font-bold text-foreground">পণ্যটি সম্পর্কে বিস্তারিত</h2>
+          <p className="text-sm text-foreground">অর্ডার করার আগে নিচের তথ্যগুলো দেখে নিন:</p>
+          {infoBlocks.map(({ icon: Icon, title, lines }) => (
+            <div key={title} className="space-y-2 rounded-xl border border-border bg-card p-5">
+              <h3 className="flex items-center gap-2 font-semibold text-primary">
+                <Icon aria-hidden="true" className="size-4" /> {title}
+              </h3>
+              {lines.map((line) => (
+                <p key={line} className="text-sm text-foreground">
+                  {line}
+                </p>
+              ))}
+            </div>
+          ))}
+
+          <div className="space-y-3 rounded-xl border-2 border-primary/30 bg-primary/5 p-5 text-center">
+            <p className="text-sm text-foreground">
+              পণ্যটি অর্ডার করতে নিচের বাটনে চাপ দিন। অর্ডারের পর আমরা ফোন করে নিশ্চিত করব।
+            </p>
+            <OrderButton />
+          </div>
+        </div>
+
+        <div className="mt-10">
+          <h2 className="text-xl font-bold text-foreground">গ্রাহকের বাস্তব অভিজ্ঞতা এবং বিস্তারিত</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {reviewVideos.map((url, i) => (
-              <FacebookVideo key={url} url={url} number={i + 1} />
+              <div key={url} className="rounded-xl border border-border bg-card p-5 shadow-card">
+                <FacebookVideo url={url} number={i + 1} />
+              </div>
             ))}
           </div>
 
           <h3 className="mt-8 text-lg font-bold text-foreground">আরও ভিডিও দেখুন</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            নিচের ভিডিওগুলোও দেখে নিতে পারেন।
-          </p>
-          <div className="mt-3 grid gap-4 md:grid-cols-2">
+          <p className="mt-1 text-sm text-muted-foreground">নিচের ভিডিওগুলোও দেখে নিতে পারেন।</p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
             {moreVideos.map((url, i) => (
-              <FacebookVideo
-                key={url}
-                url={url}
-                number={reviewVideos.length + i + 1}
-              />
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-10">
-          <h2 className="section-title text-xl font-bold text-foreground">পণ্যটি সম্পর্কে বিস্তারিত</h2>
-          <p className="mt-2 text-sm text-muted-foreground">অর্ডার করার আগে নিচের তথ্যগুলো দেখে নিন:</p>
-          <div className="info-steps mt-4 space-y-3">
-            {infoBlocks.map(({ icon: Icon, title, lines }) => (
-              <div key={title} className="rounded-xl p-4">
-                <h3 className="flex items-center gap-2 font-bold">
-                  <Icon aria-hidden="true" className="size-4" /> {title}
-                </h3>
-                {lines.map((line) => (
-                  <p key={line} className="mt-1.5 text-sm text-muted-foreground">{line}</p>
-                ))}
+              <div key={url} className="rounded-xl border border-border bg-card p-5 shadow-card">
+                <FacebookVideo url={url} number={reviewVideos.length + i + 1} />
               </div>
             ))}
-          </div>
-
-          <div className="closing-box mt-4 rounded-xl p-5 text-center">
-            <p className="text-sm text-foreground">
-              পণ্যটি অর্ডার করতে নিচের বাটনে চাপ দিন। অর্ডারের পর আমরা ফোন করে নিশ্চিত করব।
-            </p>
-            <OrderButton className="mt-3" />
-          </div>
-        </section>
-
-
-
-        <section className="mt-10">
-          <h2 className="section-title text-xl font-bold text-foreground">সাধারণ জিজ্ঞাসা ({faqs.length.toLocaleString("bn-BD")})</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {faqs.map(({ q, a }) => (
-              <div key={q} className="faq-card rounded-xl p-4">
-                <h3 className="text-sm font-semibold text-foreground">{q}</h3>
-                <p className="mt-2 border-t border-border pt-2 text-sm text-muted-foreground">{a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </main>
-
-      <footer className="footer-dark border-t border-border" id="contact">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 md:grid-cols-2">
-          <div>
-            <p className="flex items-center gap-2 text-lg font-bold text-foreground">
-              <img alt="" className="size-9 rounded-full" height="256" loading="lazy" src={shopLogo.url} width="256" />
-              বিসমিল্লাহ হোমিও চেম্বার
-            </p>
-            <p className="mt-3 text-sm text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</p>
-            <a
-              className="mt-4 inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-              href={facebookPageUrl}
-              rel="noreferrer"
-              target="_blank"
-            >
-              <FacebookIcon className="size-5 text-facebook" /> আমাদের ফেসবুক পেইজ
-            </a>
-          </div>
-          <div>
-            <h2 className="font-bold text-foreground">যোগাযোগ</h2>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li className="flex items-center gap-2"><Phone className="size-4 text-primary" /> ০১৩৫৪৪৫২১০৮</li>
-              <li className="flex items-center gap-2"><Mail className="size-4 text-primary" /> bismillahhomeochamber@gmail.com</li>
-              <li className="flex items-center gap-2"><MapPin className="size-4 text-primary" /> গোপালগঞ্জ, কাশিয়ানী উপজেলা কেন্দ্রীয় জামে মসজিদ সংলগ্ন</li>
-            </ul>
           </div>
         </div>
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-border px-5 pb-20 pt-4 text-center text-xs text-muted-foreground md:flex-row md:pb-4">
+
+        <div className="mt-10">
+          <h2 className="text-xl font-bold text-foreground">সাধারণ জিজ্ঞাসা ({faqs.length.toLocaleString("bn-BD")})</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {faqs.map(({ q, a }) => (
+              <div key={q} className="rounded-xl border border-border bg-card p-5 shadow-card">
+                <h3 className="text-sm font-semibold text-foreground">{q}</h3>
+                <p className="mt-3 border-t border-border pt-3 text-sm text-foreground">{a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+
+      <footer className="border-t border-border bg-card" id="contact">
+        <div className="container mx-auto px-4 py-12">
+          <div className="grid gap-8 sm:grid-cols-2">
+            <div>
+              <div className="mb-4 flex items-center gap-2">
+                <img
+                  alt=""
+                  className="h-8 w-8 rounded-full object-cover"
+                  height="256"
+                  loading="lazy"
+                  src={shopLogo.url}
+                  width="256"
+                />
+                <span className="text-lg font-bold text-foreground">বিসমিল্লাহ হোমিও চেম্বার</span>
+              </div>
+              <p className="text-sm text-muted-foreground">হোমিওপ্যাথিক অনলাইন শপ ও পরামর্শ কেন্দ্র।</p>
+              <a
+                className="mt-4 inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+                href={facebookPageUrl}
+                rel="noreferrer"
+                target="_blank"
+              >
+                <FacebookIcon className="size-5 text-facebook" /> আমাদের ফেসবুক পেইজ
+              </a>
+            </div>
+            <div>
+              <h2 className="mb-4 text-sm font-semibold text-foreground">যোগাযোগ</h2>
+              <div className="flex flex-col gap-3 text-sm text-muted-foreground">
+                <span className="flex items-center gap-2">
+                  <Phone className="h-4 w-4 text-primary" /> ০১৩৫৪৪৫২১০৮
+                </span>
+                <span className="flex items-center gap-2">
+                  <Mail className="h-4 w-4 text-primary" /> bismillahhomeochamber@gmail.com
+                </span>
+                <span className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-primary" /> গোপালগঞ্জ, কাশিয়ানী উপজেলা কেন্দ্রীয় জামে মসজিদ সংলগ্ন
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col items-center justify-center gap-1 border-t border-border px-4 pb-20 pt-4 text-center text-xs text-muted-foreground md:pb-4">
           <p>© ২০২৬ বিসমিল্লাহ হোমিও চেম্বার। সর্বস্বত্ব সংরক্ষিত।</p>
-          <Link className="font-medium text-foreground underline-offset-4 hover:underline" to="/privacy">গোপনীয়তা নীতি</Link>
+          <Link className="font-medium text-foreground underline-offset-4 hover:underline" to="/privacy">
+            গোপনীয়তা নীতি
+          </Link>
         </div>
       </footer>
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-card px-4 py-2 shadow-lg md:hidden">
-<div className="leading-tight">
-<div className="text-lg font-bold text-primary">৳১৪৫০</div>
-<div className="text-[10px] text-muted-foreground">ক্যাশ অন ডেলিভারি</div>
-</div>
-<a aria-label="WhatsApp-এ যোগাযোগ" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground" href={orderLink} rel="noreferrer" target="_blank">
-  <WhatsAppIcon className="size-6" />
-</a>
-<OrderButton className="flex-1" />
-</div>
+        <div className="leading-tight">
+          <div className="text-lg font-bold text-primary">৳১৪৫০</div>
+          <div className="text-[10px] text-muted-foreground">ক্যাশ অন ডেলিভারি</div>
+        </div>
+        <a aria-label="WhatsApp-এ যোগাযোগ" className="shrink-0" href={orderLink} rel="noreferrer" target="_blank">
+          <span className="flex size-11 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground">
+            <WhatsAppIcon className="size-6" />
+          </span>
+        </a>
+        <OrderButton className="flex-1" />
+      </div>
 
-<a
+      <a
         aria-label="WhatsApp-এ যোগাযোগ"
-        className="fixed bottom-5 right-5 z-50 hidden size-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg ring-4 ring-whatsapp/20 transition-transform hover:scale-105 md:flex"
+        className="fixed bottom-6 right-6 z-50 hidden transition-transform hover:scale-110 md:block"
         href={orderLink}
         rel="noreferrer"
         target="_blank"
       >
-        <WhatsAppIcon className="size-8" />
+        <span className="flex size-16 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg">
+          <WhatsAppIcon className="size-9" />
+        </span>
       </a>
     </div>
   );
