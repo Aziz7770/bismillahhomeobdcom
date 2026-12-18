@@ -1,15 +1,15 @@
 import {
   CheckCircle,
   CreditCard,
-  FlaskConical,
+  ,
   Mail,
   MapPin,
-  Package,
+  ,
   PackageCheck,
   Phone,
   ShieldCheck,
   Truck,
-  Droplets,
+  ,
 } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -30,10 +30,10 @@ const orderLink =
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "হোমিও কম্বো প্যাক | বিসমিল্লাহ হোমিও চেম্বার" },
+      { title: "গাইনেকোমাস্টিয়া ফুল কোর্স (Gynecomastia Combo Pack) - কিনুন | বিসমিল্লাহ হোমিও চেম্বার" },
       {
         name: "description",
-        content: "দুটি ৩০ মি.লি. হোমিওপ্যাথিক কম্বিনেশন ড্রপের প্যাকেজ — উপাদান, মূল্য, ডেলিভারি ও যোগাযোগের তথ্য।",
+        content: "গাইনেকোমাস্টিয়া (পুরুষের বুকে চর্বি জমা) সমস্যার জন্য বিশেষ কম্বো প্যাক — Gynecomastia Drop + Testo Balance Drop 30X। মূল্য ৳১৪৫০।",
       },
       { property: "og:title", content: "হোমিও কম্বো প্যাক | বিসমিল্লাহ হোমিও চেম্বার" },
       {
@@ -50,32 +50,43 @@ export const Route = createFileRoute("/")({
 });
 
 const packageFeatures = [
-  "দুটি ৩০ মি.লি. কম্বিনেশন ড্রপের সেট",
-  "উপাদানের তালিকা বোতলের গায়ে মুদ্রিত",
-  "গোপনীয় ও নিরাপদ ডেলিভারি",
-  "অর্ডারের আগে ফোন/WhatsApp-এ পরামর্শের সুযোগ",
+  "বুকের অতিরিক্ত চর্বি কমায়",
+  "হরমোন ব্যালেন্স করে",
+  "টেস্টোস্টেরন লেভেল বাড়ায়",
+  "জার্মানী হোমিওপ্যাথি ঔষধের কম্বিনেশন",
+  "সম্পূর্ণ পার্শ্বপ্রতিক্রিয়া মুক্ত",
 ];
 
-const infoBlocks = [
+const howItWorks = [
   {
-    icon: Package,
-    title: "প্যাকেজে যা থাকছে",
-    lines: ["দুটি ৩০ মি.লি. কম্বিনেশন ড্রপের বোতল।"],
+    title: "🔬 হরমোনাল রি-ব্যালেন্স",
+    lines: ["এটি শরীরে ইস্ট্রোজেনের (স্ত্রী হরমোন) প্রভাব কমিয়ে টেস্টোস্টেরনের মাত্রা বাড়াবে, যা স্তন বৃদ্ধি স্থায়ীভাবে থামিয়ে দেবে।"],
   },
   {
-    icon: FlaskConical,
-    title: "উপাদান সম্পর্কে",
-    lines: ["প্রতিটি বোতলের গায়ে উপাদানের তালিকা মুদ্রিত আছে।"],
-  },
-  {
-    icon: Droplets,
-    title: "সংরক্ষণ ও ব্যবহার",
+    title: "🔥 লিপো-রিডাকশন (চর্বি ক্ষয়)",
     lines: [
-      "ঠান্ডা ও শুকনো স্থানে, সরাসরি রোদ থেকে দূরে এবং শিশুদের নাগালের বাইরে রাখুন।",
-      "প্রতিটি বোতলের সাথে ব্যবহারের বিস্তারিত নির্দেশিকা বা প্রেসক্রিপশন প্রদান করা হবে।",
+      "বুকের চারপাশে জমে থাকা জেদি চর্বি কোষগুলোকে ভেঙে দ্রুত পুরুষালি শেপে নিয়ে আসবে।",
+      "স্তনের নিচে জমে থাকা শক্ত গ্রন্থি বা গ্ল্যান্ডুলার টিস্যুগুলোকে (Glandular Tissue) এই ঔষধটি ভেতর থেকে নরম করে সংকুচিত করে নিয়ে আসবে।",
+    ],
+  },
+  {
+    title: "✨ স্কিন টাইটানিং",
+    lines: [
+      "বুকের চারপাশের জেদি চর্বি গলিয়ে ফেলে এবং ঝুলে যাওয়া চামড়া টানটান (Skin Tightening) করে বুককে একটি সুগঠিত ও চওড়া পুরুষালি শেপ দেবে।",
+      "চর্বি কমার পর চামড়া যেন ঝুলে না যায়, বরং টানটান হয়ে মাসল বা পেশির সাথে মিশে যায় তা নিশ্চিত করে।",
+    ],
+  },
+  {
+    title: "💪 অভ্যন্তরীণ শক্তি",
+    lines: [
+      "এই ঔষধ আপনার পুরুষত্বকে আরও সুসংহত করবে।",
+      "লিবিডো বুস্টার: এটি প্রাকৃতিকভাবে কামেচ্ছা এবং মানসিক উদ্যম বাড়িয়ে দিবে।",
+      "স্ট্যামিনা ও ভাইটালিটি: শারীরিক ক্লান্তি দূর করে আপনাকে আগের চেয়ে অনেক বেশি এনার্জেটিক এবং আত্মবিশ্বাসী করে তুলবে।",
     ],
   },
 ];
+
+
 
 // Stable video permalinks resolved from the owner's Facebook share URLs.
 const reviewVideos: string[] = [
@@ -94,10 +105,7 @@ const faqs = [
   { q: "ডেলিভারিতে কত দিন লাগে?", a: "সাধারণত ২–৩ দিনের মধ্যে সারা দেশে ডেলিভারি দেওয়া হয়।" },
   { q: "পেমেন্ট কীভাবে করব?", a: "পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন (ক্যাশ অন ডেলিভারি)।" },
   { q: "প্যাকেজে কয়টি বোতল থাকে?", a: "দুটি — প্রতিটি ৩০ মি.লি. কম্বিনেশন ড্রপ।" },
-  {
-    q: "ব্যবহারের নিয়ম কোথায় পাব?",
-    a: "প্রতিটি বোতলের সাথে ব্যবহারের বিস্তারিত নির্দেশিকা বা প্রেসক্রিপশন প্রদান করা হবে।",
-  },
+  { q: "ব্যবহারের নিয়ম কী?", a: "প্রতিদিন রাতে হাফ গ্লাস পরিমাণ পানির সাথে প্রত্যেকটা বোতল থেকে ১০ ফোটা করে ওষুধ মিশিয়ে সেবন করতে হবে।" },
   { q: "পরামর্শ নিতে চাইলে?", a: "০১৩৫৪৪৫২১০৮ নম্বরে কল বা WhatsApp করুন।" },
 ];
 
@@ -208,7 +216,7 @@ function ProductPage() {
         <div className="grid gap-8 md:grid-cols-2">
           <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
             <img
-              alt="কম্বো প্যাকের দুটি ৩০ মি.লি. ড্রপের বোতল"
+              alt="গাইনেকোমাস্টিয়া কম্বো প্যাকের দুটি ড্রপের বোতল"
               className="aspect-square w-full object-cover"
               height="1024"
               src={productPhoto.url}
@@ -220,15 +228,15 @@ function ProductPage() {
             <span className="inline-block rounded-full bg-offer px-3 py-1 text-xs font-bold text-offer-foreground">
               ১৫% ছাড়
             </span>
-            <h1 className="mt-2 text-2xl font-bold text-foreground md:text-3xl">হোমিও কম্বো প্যাক</h1>
-            <p className="text-sm text-muted-foreground">Combo Pack · ২ × ৩০ মি.লি.</p>
+            <h1 className="mt-2 text-2xl font-bold text-foreground md:text-3xl">গাইনেকোমাস্টিয়া ফুল কোর্স</h1>
+            <p className="text-sm text-muted-foreground">Gynecomastia Combo Pack</p>
             <div className="mt-4 flex items-baseline gap-2">
               <span className="text-3xl font-bold text-primary">৳১৪৫০</span>
               <span className="text-lg text-muted-foreground line-through">৳১৭০০</span>
             </div>
             <p className="mt-4 text-sm text-foreground">
-              দুটি হোমিওপ্যাথিক কম্বিনেশন ড্রপের একটি সেট। প্রতিটি বোতল ৩০ মি.লি.। উপাদানের তালিকা বোতলের গায়ে মুদ্রিত
-              আছে।
+              গাইনেকোমাস্টিয়া (পুরুষের বুকে চর্বি জমা) সমস্যার জন্য বিশেষ কম্বো প্যাক। Gynecomastia Drop + Testo Balance Drop 30X।
+              এই ঔষধ আপনার বুকের টিস্যু এবং চর্বির ওপর সরাসরি ৩টি ধাপে কাজ করবে — হরমোনাল রি-ব্যালেন্স, লিপো-রিডাকশন ও স্কিন টাইটানিং।
             </p>
             <div className="mt-6">
               <OrderButton />
@@ -237,7 +245,7 @@ function ProductPage() {
               {[
                 { icon: Truck, label: "২-৩ দিনে ডেলিভারি" },
                 { icon: PackageCheck, label: "ক্যাশ অন ডেলিভারি" },
-                { icon: ShieldCheck, label: "গোপনীয় ও নিরাপদ ডেলিভারি" },
+                { icon: ShieldCheck, label: "১০০% আসল" },
               ].map(({ icon: Icon, label }) => (
                 <div
                   key={label}
@@ -256,7 +264,7 @@ function ProductPage() {
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-5">
-            <h2 className="font-semibold text-foreground">প্যাকেজের বৈশিষ্ট্য</h2>
+            <h2 className="font-semibold text-foreground">উপকারিতা</h2>
             <ul className="mt-3 space-y-2">
               {packageFeatures.map((item) => (
                 <li key={item} className="flex items-start gap-2 text-sm text-foreground">
@@ -268,38 +276,38 @@ function ProductPage() {
           <div className="rounded-xl border border-border bg-card p-5">
             <h2 className="font-semibold text-foreground">ব্যবহারের নিয়ম</h2>
             <p className="mt-3 text-sm text-foreground">
-              প্রতিটি বোতলের সাথে ব্যবহারের বিস্তারিত নির্দেশিকা বা প্রেসক্রিপশন প্রদান করা হবে।
+              প্রতিদিন রাতে হাফ গ্লাস পরিমাণ পানির সাথে প্রত্যেকটা বোতল থেকে ১০ ফোটা করে ওষুধ মিশিয়ে সেবন করতে হবে।
             </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-5" id="ingredients">
             <h2 className="font-semibold text-foreground">উপাদান</h2>
-            <p className="mt-3 text-sm text-foreground">উপাদানের পূর্ণ তালিকা প্রতিটি বোতলের গায়ে মুদ্রিত আছে।</p>
+            <p className="mt-3 text-sm text-foreground">Gynecomastia: Phytolacca Decandra, Ferrum Metallicum, Thuja Occidentalis। Testo Balance: Lycopodium Clavatum, Calcarea Carbonica, Baryta Carbonica।</p>
           </div>
         </div>
 
         <div className="mt-10 space-y-4">
-          <h2 className="text-xl font-bold text-foreground">পণ্যটি সম্পর্কে বিস্তারিত</h2>
-          <p className="text-sm text-foreground">অর্ডার করার আগে নিচের তথ্যগুলো দেখে নিন:</p>
-          {infoBlocks.map(({ icon: Icon, title, lines }) => (
+          <h2 className="text-xl font-bold text-foreground">এই ঔষধ কীভাবে কাজ করে?</h2>
+          <p className="text-sm text-foreground">
+            এই ঔষধ আপনার বুকের টিস্যু এবং চর্বির ওপর সরাসরি <strong>৩টি ধাপে</strong> কাজ করবে:
+          </p>
+          {howItWorks.map(({ title, lines }) => (
             <div key={title} className="space-y-2 rounded-xl border border-border bg-card p-5">
-              <h3 className="flex items-center gap-2 font-semibold text-primary">
-                <Icon aria-hidden="true" className="size-4" /> {title}
-              </h3>
+              <h3 className="font-semibold text-primary">{title}</h3>
               {lines.map((line) => (
-                <p key={line} className="text-sm text-foreground">
-                  {line}
-                </p>
+                <p key={line} className="text-sm text-foreground">{line}</p>
               ))}
             </div>
           ))}
 
           <div className="space-y-3 rounded-xl border-2 border-primary/30 bg-primary/5 p-5 text-center">
             <p className="text-sm text-foreground">
-              পণ্যটি অর্ডার করতে নিচের বাটনে চাপ দিন। অর্ডারের পর আমরা ফোন করে নিশ্চিত করব।
+              হাজারো মানুষ আমাদের এই ঔষধ ব্যবহার করে আজ আত্মবিশ্বাসের সাথে টি-শার্ট পরে বাইরে বের হতে পারছেন এবং একটি আত্মবিশ্বাসি জীবন উপভোগ করছেন। আপনিও যদি দ্রুত এই সমস্যা থেকে মুক্তি পেতে চান, তবে দেরি না করে আজই অর্ডার করুন।
             </p>
             <OrderButton />
           </div>
         </div>
+
+
 
         <div className="mt-10">
           <h2 className="text-xl font-bold text-foreground">গ্রাহকের বাস্তব অভিজ্ঞতা এবং বিস্তারিত</h2>
