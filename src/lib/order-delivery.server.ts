@@ -7,7 +7,17 @@ import { oncePerOrder } from "./order-idempotency.server";
 import { appendFile, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-async function saveOrderBackup(line: string): Promise<boolean> { try { const dir = process.env["ORDERS_DIR"] ?? join(homedir(), "orders-backup"); await mkdir(dir, { recursive: true }); await appendFile(join(dir, "orders.log"), line + "\n"); return true; } catch { console.error("Order backup failed"); return false; } }
+async function saveOrderBackup(line: string): Promise<boolean> {
+  try {
+    const dir = process.env["ORDERS_DIR"] ?? join(homedir(), "orders-backup");
+    await mkdir(dir, { recursive: true });
+    await appendFile(join(dir, "orders.log"), line + "\n");
+    return true;
+  } catch {
+    console.error("Order backup failed");
+    return false;
+  }
+}
 
 // Cross-process duplicate guard. The in-memory guard in order-idempotency does not help when the host runs
 // more than one worker or restarts: the same order ID could then reach Telegram twice. A claim file per order ID,
@@ -15,7 +25,12 @@ async function saveOrderBackup(line: string): Promise<boolean> { try { const dir
 // mid-send) goes stale after a minute so the customer's retry is delivered. If the claim cannot be handled for any
 // other reason, delivery goes ahead anyway: a duplicate message is better than a lost order.
 const CLAIM_STALE_MS = 60 * 1000;
-const claimPath = (orderId: string) => join(process.env["ORDERS_DIR"] ?? join(homedir(), "orders-backup"), "claims", orderId.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 100));
+const claimPath = (orderId: string) =>
+  join(
+    process.env["ORDERS_DIR"] ?? join(homedir(), "orders-backup"),
+    "claims",
+    orderId.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 100),
+  );
 async function claimOrder(orderId: string): Promise<"claimed" | "duplicate" | "unavailable"> {
   if (process.env["VITEST"]) return "unavailable";
   try {
@@ -40,12 +55,13 @@ async function finishOrderClaim(orderId: string, delivered: boolean): Promise<vo
   try {
     if (delivered) await writeFile(claimPath(orderId), "done");
     else await unlink(claimPath(orderId));
-  } catch { /* the claim is only a best-effort guard */ }
+  } catch {
+    /* the claim is only a best-effort guard */
+  }
 }
 
 export type DeliveryResult =
-  | { ok: true; trackingAccepted: boolean; orderId: string }
-  | { ok: false; error: "not_configured" | "send_failed" };
+  { ok: true; trackingAccepted: boolean; orderId: string } | { ok: false; error: "not_configured" | "send_failed" };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -115,7 +131,10 @@ async function sendFailureAlert(botToken: string, chatId: string): Promise<void>
     await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text: "⚠️ এখন অর্ডারের সমস্যা হচ্ছে, অর্ডার টেলিগ্রামে আসছে না। ক্রেতারা WhatsApp-এ অর্ডার পাঠাতে পারেন, সেখানে নজর রাখুন।" }),
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: "⚠️ এখন অর্ডারের সমস্যা হচ্ছে, অর্ডার টেলিগ্রামে আসছে না। ক্রেতারা WhatsApp-এ অর্ডার পাঠাতে পারেন, সেখানে নজর রাখুন।",
+      }),
       signal: AbortSignal.timeout(5000),
     });
   } catch {
@@ -137,7 +156,7 @@ export async function deliverOrder(data: OrderInput, client: MetaClient): Promis
     }
     const text = [
       data.testEventCode ? "<b>🧪 পরীক্ষামূলক অর্ডার — ডেলিভারি করবেন না</b>" : "<b>🛒 নতুন অর্ডার</b>",
-      "পণ্য: হোমিও কম্বো প্যাক × ১ — ৳১৪৫০",
+      "পণ্য: হোমিও কম্বো প্যাক × ১ — ৳১২০০",
       `নাম: ${esc(data.name)}`,
       `মোবাইল: ${esc(data.phone)}`,
       `জেলা: ${esc(data.district)}`,
@@ -145,10 +164,23 @@ export async function deliverOrder(data: OrderInput, client: MetaClient): Promis
       `ঠিকানা: ${esc(data.address || "—")}`,
       data.note ? `নোট: ${esc(data.note)}` : "",
       "পেমেন্ট: ক্যাশ অন ডেলিভারি",
-    ].filter(Boolean).join("\n");
+    ]
+      .filter(Boolean)
+      .join("\n");
     const claim = await claimOrder(orderId);
     if (claim === "duplicate") return { ok: true, trackingAccepted: false, orderId };
-    const saved = await saveOrderBackup(JSON.stringify({ at: new Date().toISOString(), orderId, name: data.name, phone: data.phone, district: data.district, upazila: data.upazila, address: data.address, note: data.note }));
+    const saved = await saveOrderBackup(
+      JSON.stringify({
+        at: new Date().toISOString(),
+        orderId,
+        name: data.name,
+        phone: data.phone,
+        district: data.district,
+        upazila: data.upazila,
+        address: data.address,
+        note: data.note,
+      }),
+    );
     if (!(await sendToTelegram(text, botToken, chatId, lovableKey, telegramKey!))) {
       // A local backup file is not a delivery: the customer must not see a confirmed order the owner never received.
       if (!saved) console.error("Order backup also failed — the order is not recoverable");
@@ -159,7 +191,19 @@ export async function deliverOrder(data: OrderInput, client: MetaClient): Promis
 
     if (claim === "claimed") await finishOrderClaim(orderId, true);
     // Purchase goes out only here, after Telegram confirms delivery, so a failed order is never counted.
-    const trackingAccepted = await sendMetaEvent({ eventName: "Purchase", eventId: orderId, sourceUrl: data.sourceUrl, fbp: data.fbp, fbc: data.fbc, value: ORDER_VALUE_BDT, testEventCode: data.testEventCode, customer: { name: data.name, phone: data.phone, district: data.district, upazila: data.upazila }, }, client);
+    const trackingAccepted = await sendMetaEvent(
+      {
+        eventName: "Purchase",
+        eventId: orderId,
+        sourceUrl: data.sourceUrl,
+        fbp: data.fbp,
+        fbc: data.fbc,
+        value: ORDER_VALUE_BDT,
+        testEventCode: data.testEventCode,
+        customer: { name: data.name, phone: data.phone, district: data.district, upazila: data.upazila },
+      },
+      client,
+    );
     return { ok: true, trackingAccepted, orderId };
   });
 }
