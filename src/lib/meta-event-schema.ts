@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ORDER_VALUE_BDT = 1200;
+export const ORDER_VALUE_BDT = 1300;
 
 // Browser-reported events. Purchase is excluded: it is only sent by the server after a delivered order.
 export const metaBrowserEventSchema = z.preprocess(

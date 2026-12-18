@@ -156,7 +156,7 @@ export async function deliverOrder(data: OrderInput, client: MetaClient): Promis
     }
     const text = [
       data.testEventCode ? "<b>🧪 পরীক্ষামূলক অর্ডার — ডেলিভারি করবেন না</b>" : "<b>🛒 নতুন অর্ডার</b>",
-      "পণ্য: হোমিও কম্বো প্যাক × ১ — ৳১২০০",
+      "পণ্য: হোমিও কম্বো প্যাক × ১ — ৳১৩০০",
       `নাম: ${esc(data.name)}`,
       `মোবাইল: ${esc(data.phone)}`,
       `জেলা: ${esc(data.district)}`,
