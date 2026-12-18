@@ -1,16 +1,4 @@
-import {
-  CheckCircle,
-  CreditCard,
-  ,
-  Mail,
-  MapPin,
-  ,
-  PackageCheck,
-  Phone,
-  ShieldCheck,
-  Truck,
-  ,
-} from "lucide-react";
+import { CheckCircle, CreditCard, Mail, MapPin, PackageCheck, Phone, ShieldCheck, Truck } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { trackMetaEvent } from "@/lib/meta-track";
@@ -33,7 +21,8 @@ export const Route = createFileRoute("/")({
       { title: "গাইনেকোমাস্টিয়া ফুল কোর্স (Gynecomastia Combo Pack) - কিনুন | বিসমিল্লাহ হোমিও চেম্বার" },
       {
         name: "description",
-        content: "গাইনেকোমাস্টিয়া (পুরুষের বুকে চর্বি জমা) সমস্যার জন্য বিশেষ কম্বো প্যাক — Gynecomastia Drop + Testo Balance Drop 30X। মূল্য ৳১৪৫০।",
+        content:
+          "গাইনেকোমাস্টিয়া (পুরুষের বুকে চর্বি জমা) সমস্যার জন্য বিশেষ কম্বো প্যাক — Gynecomastia Drop + Testo Balance Drop 30X। মূল্য ৳১৪৫০।",
       },
       { property: "og:title", content: "হোমিও কম্বো প্যাক | বিসমিল্লাহ হোমিও চেম্বার" },
       {
@@ -60,7 +49,9 @@ const packageFeatures = [
 const howItWorks = [
   {
     title: "🔬 হরমোনাল রি-ব্যালেন্স",
-    lines: ["এটি শরীরে ইস্ট্রোজেনের (স্ত্রী হরমোন) প্রভাব কমিয়ে টেস্টোস্টেরনের মাত্রা বাড়াবে, যা স্তন বৃদ্ধি স্থায়ীভাবে থামিয়ে দেবে।"],
+    lines: [
+      "এটি শরীরে ইস্ট্রোজেনের (স্ত্রী হরমোন) প্রভাব কমিয়ে টেস্টোস্টেরনের মাত্রা বাড়াবে, যা স্তন বৃদ্ধি স্থায়ীভাবে থামিয়ে দেবে।",
+    ],
   },
   {
     title: "🔥 লিপো-রিডাকশন (চর্বি ক্ষয়)",
@@ -86,8 +77,6 @@ const howItWorks = [
   },
 ];
 
-
-
 // Stable video permalinks resolved from the owner's Facebook share URLs.
 const reviewVideos: string[] = [
   "https://www.facebook.com/61570765826056/videos/1630914302061695/",
@@ -105,7 +94,10 @@ const faqs = [
   { q: "ডেলিভারিতে কত দিন লাগে?", a: "সাধারণত ২–৩ দিনের মধ্যে সারা দেশে ডেলিভারি দেওয়া হয়।" },
   { q: "পেমেন্ট কীভাবে করব?", a: "পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন (ক্যাশ অন ডেলিভারি)।" },
   { q: "প্যাকেজে কয়টি বোতল থাকে?", a: "দুটি — প্রতিটি ৩০ মি.লি. কম্বিনেশন ড্রপ।" },
-  { q: "ব্যবহারের নিয়ম কী?", a: "প্রতিদিন রাতে হাফ গ্লাস পরিমাণ পানির সাথে প্রত্যেকটা বোতল থেকে ১০ ফোটা করে ওষুধ মিশিয়ে সেবন করতে হবে।" },
+  {
+    q: "ব্যবহারের নিয়ম কী?",
+    a: "প্রতিদিন রাতে হাফ গ্লাস পরিমাণ পানির সাথে প্রত্যেকটা বোতল থেকে ১০ ফোটা করে ওষুধ মিশিয়ে সেবন করতে হবে।",
+  },
   { q: "পরামর্শ নিতে চাইলে?", a: "০১৩৫৪৪৫২১০৮ নম্বরে কল বা WhatsApp করুন।" },
 ];
 
@@ -235,8 +227,9 @@ function ProductPage() {
               <span className="text-lg text-muted-foreground line-through">৳১৭০০</span>
             </div>
             <p className="mt-4 text-sm text-foreground">
-              গাইনেকোমাস্টিয়া (পুরুষের বুকে চর্বি জমা) সমস্যার জন্য বিশেষ কম্বো প্যাক। Gynecomastia Drop + Testo Balance Drop 30X।
-              এই ঔষধ আপনার বুকের টিস্যু এবং চর্বির ওপর সরাসরি ৩টি ধাপে কাজ করবে — হরমোনাল রি-ব্যালেন্স, লিপো-রিডাকশন ও স্কিন টাইটানিং।
+              গাইনেকোমাস্টিয়া (পুরুষের বুকে চর্বি জমা) সমস্যার জন্য বিশেষ কম্বো প্যাক। Gynecomastia Drop + Testo
+              Balance Drop 30X। এই ঔষধ আপনার বুকের টিস্যু এবং চর্বির ওপর সরাসরি ৩টি ধাপে কাজ করবে — হরমোনাল
+              রি-ব্যালেন্স, লিপো-রিডাকশন ও স্কিন টাইটানিং।
             </p>
             <div className="mt-6">
               <OrderButton />
@@ -281,7 +274,10 @@ function ProductPage() {
           </div>
           <div className="rounded-xl border border-border bg-card p-5" id="ingredients">
             <h2 className="font-semibold text-foreground">উপাদান</h2>
-            <p className="mt-3 text-sm text-foreground">Gynecomastia: Phytolacca Decandra, Ferrum Metallicum, Thuja Occidentalis। Testo Balance: Lycopodium Clavatum, Calcarea Carbonica, Baryta Carbonica।</p>
+            <p className="mt-3 text-sm text-foreground">
+              Gynecomastia: Phytolacca Decandra, Ferrum Metallicum, Thuja Occidentalis। Testo Balance: Lycopodium
+              Clavatum, Calcarea Carbonica, Baryta Carbonica।
+            </p>
           </div>
         </div>
 
@@ -294,20 +290,22 @@ function ProductPage() {
             <div key={title} className="space-y-2 rounded-xl border border-border bg-card p-5">
               <h3 className="font-semibold text-primary">{title}</h3>
               {lines.map((line) => (
-                <p key={line} className="text-sm text-foreground">{line}</p>
+                <p key={line} className="text-sm text-foreground">
+                  {line}
+                </p>
               ))}
             </div>
           ))}
 
           <div className="space-y-3 rounded-xl border-2 border-primary/30 bg-primary/5 p-5 text-center">
             <p className="text-sm text-foreground">
-              হাজারো মানুষ আমাদের এই ঔষধ ব্যবহার করে আজ আত্মবিশ্বাসের সাথে টি-শার্ট পরে বাইরে বের হতে পারছেন এবং একটি আত্মবিশ্বাসি জীবন উপভোগ করছেন। আপনিও যদি দ্রুত এই সমস্যা থেকে মুক্তি পেতে চান, তবে দেরি না করে আজই অর্ডার করুন।
+              হাজারো মানুষ আমাদের এই ঔষধ ব্যবহার করে আজ আত্মবিশ্বাসের সাথে টি-শার্ট পরে বাইরে বের হতে পারছেন এবং একটি
+              আত্মবিশ্বাসি জীবন উপভোগ করছেন। আপনিও যদি দ্রুত এই সমস্যা থেকে মুক্তি পেতে চান, তবে দেরি না করে আজই অর্ডার
+              করুন।
             </p>
             <OrderButton />
           </div>
         </div>
-
-
 
         <div className="mt-10">
           <h2 className="text-xl font-bold text-foreground">গ্রাহকের বাস্তব অভিজ্ঞতা এবং বিস্তারিত</h2>
