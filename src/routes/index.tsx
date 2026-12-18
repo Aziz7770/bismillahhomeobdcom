@@ -22,7 +22,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "গাইনেকোমাস্টিয়া (পুরুষের বুকে চর্বি জমা) সমস্যার জন্য বিশেষ কম্বো প্যাক — Gynecomastia Drop + Testo Balance Drop 30X। মূল্য ৳১২০০।",
+          "গাইনেকোমাস্টিয়া (পুরুষের বুকে চর্বি জমা) সমস্যার জন্য বিশেষ কম্বো প্যাক — Gynecomastia Drop + Testo Balance Drop 30X। মূল্য ৳১৩০০।",
       },
       { property: "og:title", content: "হোমিও কম্বো প্যাক | বিসমিল্লাহ হোমিও চেম্বার" },
       {
@@ -223,8 +223,8 @@ function ProductPage() {
             <h1 className="mt-2 text-2xl font-bold text-foreground md:text-3xl">গাইনেকোমাস্টিয়া ফুল কোর্স</h1>
             <p className="text-sm text-muted-foreground">Gynecomastia Combo Pack</p>
             <div className="mt-4 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-primary">৳১২০০</span>
-              <span className="text-lg text-muted-foreground line-through">৳১৪১২</span>
+              <span className="text-3xl font-bold text-primary">৳১৩০০</span>
+              <span className="text-lg text-muted-foreground line-through">৳১৫২৯</span>
             </div>
             <p className="mt-4 text-sm text-foreground">
               গাইনেকোমাস্টিয়া (পুরুষের বুকে চর্বি জমা) সমস্যার জন্য বিশেষ কম্বো প্যাক। Gynecomastia Drop + Testo
@@ -392,7 +392,7 @@ function ProductPage() {
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-card px-4 py-2 shadow-lg md:hidden">
         <div className="leading-tight">
-          <div className="text-lg font-bold text-primary">৳১২০০</div>
+          <div className="text-lg font-bold text-primary">৳১৩০০</div>
           <div className="text-[10px] text-muted-foreground">ক্যাশ অন ডেলিভারি</div>
         </div>
         <a aria-label="WhatsApp-এ যোগাযোগ" className="shrink-0" href={orderLink} rel="noreferrer" target="_blank">

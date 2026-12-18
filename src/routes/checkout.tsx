@@ -41,7 +41,7 @@ function whatsappOrderUrl(
 ) {
   const lines = [
     "আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।",
-    "পণ্য: হোমিও কম্বো প্যাক × ১ — ৳১২০০",
+    "পণ্য: হোমিও কম্বো প্যাক × ১ — ৳১৩০০",
     `নাম: ${f.name}`,
     `মোবাইল: ${f.phone}`,
     `জেলা: ${f.district}`,
@@ -325,12 +325,12 @@ function CheckoutPage() {
                 src={productPhoto.url}
               />
               <span className="flex-1 text-foreground">হোমিও কম্বো প্যাক × ১</span>
-              <span className="text-foreground">৳১২০০</span>
+              <span className="text-foreground">৳১৩০০</span>
             </div>
             <div className="mt-3 space-y-2 text-sm text-muted-foreground">
               <div className="flex justify-between">
                 <span>সাবটোটাল</span>
-                <span>৳১২০০</span>
+                <span>৳১৩০০</span>
               </div>
               <div className="flex justify-between">
                 <span>ডেলিভারি</span>
@@ -339,7 +339,7 @@ function CheckoutPage() {
             </div>
             <div className="mt-3 flex justify-between border-t border-border pt-3 font-bold text-foreground">
               <span>মোট</span>
-              <span className="text-primary">৳১২০০</span>
+              <span className="text-primary">৳১৩০০</span>
             </div>
           </aside>
         </form>
