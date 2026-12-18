@@ -172,122 +172,48 @@
 }
 
 /*
- * Landing-page look (colour grading, coloured cards, gradients).
- * Presentation only: these classes are used from src/routes/index.tsx.
+ * Landing-page look, copied from the bismillahhomeochamber.org offer page.
+ * Presentation only: scoped to the .chamber wrapper used by src/routes/index.tsx,
+ * so checkout, privacy and all tracking code are unaffected.
  */
-.bg-page {
-  background-image: linear-gradient(
-    180deg,
-    oklch(0.962 0.035 155) 0%,
-    oklch(0.985 0.01 150) 420px,
-    oklch(0.966 0.025 155) 100%
-  );
+.chamber {
+  --background: oklch(0.986 0.003 146);
+  --foreground: oklch(0.276 0.013 164);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.276 0.013 164);
+  --primary: oklch(0.589 0.125 158);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.012 161);
+  --muted: oklch(0.964 0.005 157);
+  --muted-foreground: oklch(0.563 0.016 164);
+  --border: oklch(0.928 0.011 157);
+  --offer: oklch(0.601 0.208 26);
+  --offer-foreground: oklch(1 0 0);
+  --gold: oklch(0.77 0.165 71);
+  --radius: 0.75rem;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "Noto Sans Bengali", sans-serif;
 }
-
-.topbar-gradient {
-  background-image: linear-gradient(90deg, oklch(0.4 0.1 158), oklch(0.54 0.125 158), oklch(0.48 0.1 170));
+.chamber h1,
+.chamber h2,
+.chamber h3 {
+  font-family: "Noto Sans Bengali", sans-serif;
+  font-weight: 700;
 }
-
-.gallery-card {
-  background-image: linear-gradient(145deg, oklch(1 0 0), oklch(0.95 0.035 155));
-  border: 1px solid oklch(0.89 0.04 155);
-  box-shadow: 0 8px 26px oklch(0.54 0.125 158 / 0.14);
+.chamber .gradient-primary {
+  background: linear-gradient(135deg, oklch(0.589 0.125 158), oklch(0.474 0.09 160));
 }
-
-.trust-box {
-  background-image: linear-gradient(180deg, oklch(1 0 0), oklch(0.955 0.03 155));
-  border: 1px solid oklch(0.9 0.035 155);
+.chamber .shadow-card {
+  box-shadow: 0 4px 20px -4px oklch(0.589 0.125 158 / 0.1);
 }
-
-.btn-cta {
-  background-image: linear-gradient(180deg, oklch(0.66 0.21 25), oklch(0.55 0.21 25));
-  box-shadow: 0 6px 16px oklch(0.6 0.21 25 / 0.35);
-  color: var(--cta-foreground);
+.chamber .bg-offer {
+  background-color: var(--offer);
+  color: var(--offer-foreground);
 }
-
-.card-soft {
-  border: 1px solid oklch(0.9 0.035 155);
-  border-top-width: 4px;
-  box-shadow: 0 2px 10px oklch(0.54 0.125 158 / 0.08);
+.chamber .bg-offer:hover {
+  background-color: oklch(0.601 0.208 26 / 0.9);
 }
-.card-green {
-  border-top-color: oklch(0.54 0.125 158);
-  background-image: linear-gradient(160deg, oklch(1 0 0), oklch(0.96 0.03 155));
-}
-.card-amber {
-  border-color: oklch(0.92 0.05 85);
-  border-top-color: oklch(0.76 0.16 75);
-  background-image: linear-gradient(160deg, oklch(1 0 0), oklch(0.968 0.04 90));
-}
-.card-blue {
-  border-color: oklch(0.91 0.03 235);
-  border-top-color: oklch(0.6 0.13 240);
-  background-image: linear-gradient(160deg, oklch(1 0 0), oklch(0.965 0.025 235));
-}
-
-.section-title {
-  border-left: 4px solid var(--primary);
-  padding-left: 0.75rem;
-}
-
-.info-steps > div {
-  border: 0;
-  border-left: 6px solid var(--step-c);
-  background-image: linear-gradient(100deg, var(--step-bg) 0%, oklch(1 0 0) 85%);
-  box-shadow: 0 2px 10px oklch(0.2 0 0 / 0.05);
-}
-.info-steps > div h3 {
-  color: var(--step-c);
-}
-.info-steps > div:nth-child(4n + 1) {
-  --step-c: oklch(0.5 0.13 240);
-  --step-bg: oklch(0.955 0.035 235);
-}
-.info-steps > div:nth-child(4n + 2) {
-  --step-c: oklch(0.58 0.16 45);
-  --step-bg: oklch(0.962 0.04 60);
-}
-.info-steps > div:nth-child(4n + 3) {
-  --step-c: oklch(0.5 0.15 300);
-  --step-bg: oklch(0.96 0.03 305);
-}
-.info-steps > div:nth-child(4n + 4) {
-  --step-c: oklch(0.5 0.12 158);
-  --step-bg: oklch(0.955 0.04 155);
-}
-
-.closing-box {
-  background-image: linear-gradient(135deg, oklch(0.94 0.05 155), oklch(0.955 0.05 90));
-  border: 1px solid oklch(0.88 0.05 155);
-}
-
-.faq-card {
-  border: 1px solid oklch(0.9 0.035 155);
-  border-left: 5px solid oklch(0.54 0.125 158);
-  background-image: linear-gradient(100deg, oklch(0.965 0.03 155), oklch(1 0 0) 80%);
-}
-.faq-card:nth-child(3n + 2) {
-  border-left-color: oklch(0.76 0.16 75);
-  background-image: linear-gradient(100deg, oklch(0.968 0.04 90), oklch(1 0 0) 80%);
-}
-.faq-card:nth-child(3n + 3) {
-  border-left-color: oklch(0.6 0.13 240);
-  background-image: linear-gradient(100deg, oklch(0.965 0.025 235), oklch(1 0 0) 80%);
-}
-
-.footer-dark {
-  background-color: oklch(0.24 0.03 165);
-  color: oklch(0.88 0.03 160);
-}
-.footer-dark .text-foreground {
-  color: oklch(1 0 0);
-}
-.footer-dark .text-muted-foreground {
-  color: oklch(0.8 0.03 160);
-}
-.footer-dark .border-border {
-  border-color: oklch(0.36 0.03 165);
-}
-.footer-dark a:hover {
-  background-color: oklch(1 0 0 / 0.08);
+.chamber .text-offer {
+  color: var(--offer);
 }
