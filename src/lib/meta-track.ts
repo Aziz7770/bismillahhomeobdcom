@@ -1,6 +1,7 @@
 import { sendBrowserMetaEvent } from "./meta-event.functions";
 import { ORDER_VALUE_BDT } from "./meta-event-schema";
 import { hasMetaPermission, resolveMetaPermission } from "./meta-permission";
+import { fireTikTok } from "./tiktok-track";
 import { isMetaHost, META_PIXEL_ID } from "./meta-policy";
 
 const FALLBACK_URL = "/api/public/meta-event";
@@ -64,6 +65,7 @@ export function firePixel(eventName: string, eventId: string, testEventCode?: st
     if (!fbq) return false;
     if (userData && eventName === "Purchase") fbq("init", META_PIXEL_ID, userData);
     fbq("track", eventName, eventName === "PageView" ? {} : { currency: "BDT", value: ORDER_VALUE_BDT, ...(eventName === "Purchase" ? { order_id: eventId } : {}), content_type: "product", content_ids: ["combo-pack"], contents: [{ id: "combo-pack", quantity: 1, item_price: ORDER_VALUE_BDT }], num_items: 1 }, { eventID: eventId });
+    fireTikTok(eventName, eventId);
     reportedPixelEvents.add(key);
     return true;
   } catch { return false; }
