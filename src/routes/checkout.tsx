@@ -10,6 +10,7 @@ import { submitOrder } from "@/lib/order.functions";
 import { orderSchema } from "@/lib/order-schema";
 import { Button } from "@/components/ui/button";
 import { districts, upazilasByDistrict } from "@/lib/bd-locations";
+import { metaGeo } from "@/lib/bd-geo";
 import { canonicalUrl } from "@/lib/meta-policy";
 import { getOrderId } from "@/lib/order-id";
 
@@ -133,7 +134,7 @@ function CheckoutPage() {
       markBrowserOrder();
       setStatus("done");
       // Same eventID as the server event; wait for permission without delaying the success screen.
-      const { name: cName, phone: cPhone, district: cDistrict, upazila: cUpazila } = validated.data;
+      const { name: cName, phone: cPhone, district: cDistrict } = validated.data;
       const digits = cPhone.replace(/\D/g, "").replace(/^00/, "");
       const ph = digits.startsWith("880") ? digits : "880" + digits.replace(/^0/, "");
       const nameParts = cName.trim().split(/\s+/);
@@ -146,8 +147,10 @@ function CheckoutPage() {
       if (clean(nameParts[0] ?? "")) userData["fn"] = clean(nameParts[0] ?? "");
       if (nameParts.length > 1 && clean(nameParts[nameParts.length - 1] ?? ""))
         userData["ln"] = clean(nameParts[nameParts.length - 1] ?? "");
-      if (clean(cUpazila)) userData["ct"] = clean(cUpazila);
-      if (clean(cDistrict)) userData["st"] = clean(cDistrict);
+      // English district as city and division as state: Meta cannot match Bengali place names (see bd-geo.ts).
+      const geo = metaGeo(cDistrict);
+      if (geo.ct) userData["ct"] = geo.ct;
+      if (geo.st) userData["st"] = geo.st;
       void firePixelWhenPermitted(
         "Purchase",
         confirmedOrderId,

@@ -1,4 +1,5 @@
 // Only dataset "combo set". Never send to any other dataset.
+import { metaGeo } from "./bd-geo";
 import { isMetaServerAllowed, isMetaSource, type MetaClient } from "./meta-policy";
 const META_DATASET_ID = "2295398234343731";
 const META_GRAPH_VERSION = "v27.0";
@@ -40,8 +41,10 @@ async function customerUserData(c: MetaServerEvent["customer"]) {
   const ln = normText(parts.length > 1 ? parts[parts.length - 1] : "");
   const fnH = await h(fn); if (fnH) out["fn"] = fnH;
   const lnH = await h(ln); if (lnH) out["ln"] = lnH;
-  const ctH = await h(normText(c.upazila)); if (ctH) out["ct"] = ctH;
-  const stH = await h(normText(c.district)); if (stH) out["st"] = stH;
+  // Meta matches English place names: send the English district as city and its division as state (see bd-geo.ts).
+  const geo = metaGeo(c.district);
+  const ctH = await h(geo.ct ?? ""); if (ctH) out["ct"] = ctH;
+  const stH = await h(geo.st ?? ""); if (stH) out["st"] = stH;
   return out;
 }
 
